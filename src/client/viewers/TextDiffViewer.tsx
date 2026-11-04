@@ -37,6 +37,7 @@ export function TextDiffViewer({
     if (position === 'top' && mergedChunk.hiddenLinesBefore > 0) {
       return (
         <ExpandButton
+          gutterColumns={diffMode === 'split' ? 1 : 2}
           direction="down"
           hiddenLines={mergedChunk.hiddenLinesBefore}
           onExpandDown={() => expandHiddenLines(file, firstOriginalIndex, 'up')}
@@ -51,6 +52,7 @@ export function TextDiffViewer({
     if (position === 'middle' && mergedChunk.hiddenLinesBefore > 0) {
       return (
         <ExpandButton
+          gutterColumns={diffMode === 'split' ? 1 : 2}
           direction="both"
           hiddenLines={mergedChunk.hiddenLinesBefore}
           onExpandUp={() => expandHiddenLines(file, firstOriginalIndex - 1, 'down')}
@@ -66,6 +68,7 @@ export function TextDiffViewer({
     if (position === 'bottom' && mergedChunk.hiddenLinesAfter > 0) {
       return (
         <ExpandButton
+          gutterColumns={diffMode === 'split' ? 1 : 2}
           direction="up"
           hiddenLines={mergedChunk.hiddenLinesAfter}
           onExpandUp={() => expandHiddenLines(file, lastOriginalIndex, 'down')}

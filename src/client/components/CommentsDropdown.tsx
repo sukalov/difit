@@ -2,6 +2,7 @@ import { Copy, Eraser, ChevronDown, Check, List } from 'lucide-react';
 import { useState, useRef } from 'react';
 
 import { useClickOutside } from '../hooks/useClickOutside';
+import { ui } from '../styles/ui';
 
 interface CommentsDropdownProps {
   commentsCount: number;
@@ -57,7 +58,7 @@ export function CommentsDropdown({
       <div className="flex">
         <button
           onClick={handleCopyAll}
-          className={`text-xs px-3 py-1.5 pr-2 rounded-l transition-all flex items-center gap-1.5 ${
+          className={`inline-flex h-8 items-center gap-1.5 rounded-l-md pl-3 pr-2.5 text-xs font-medium transition-colors ${
             isCompact ? 'whitespace-normal' : 'whitespace-nowrap'
           }`}
           style={{
@@ -76,12 +77,16 @@ export function CommentsDropdown({
           }}
           title={`Copy all ${commentsCount} comments to AI coding agent`}
         >
-          {isCopiedAll ? <Check size={12} /> : <Copy size={12} />}
+          {isCopiedAll ? (
+            <Check size={14} aria-hidden="true" />
+          ) : (
+            <Copy size={14} aria-hidden="true" />
+          )}
           {copyLabel}
         </button>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="text-xs px-2 py-1.5 rounded-r transition-all flex items-center border-l"
+          className="inline-flex h-8 items-center rounded-r-md px-2 transition-colors"
           style={{
             backgroundColor: 'var(--color-yellow-btn-bg)',
             color: 'var(--color-yellow-btn-text)',
@@ -99,9 +104,12 @@ export function CommentsDropdown({
             e.currentTarget.style.borderColor = 'var(--color-yellow-btn-border)';
           }}
           title="More options"
+          aria-label="More comment options"
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
         >
           <ChevronDown
-            size={12}
+            size={14}
             className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           />
         </button>
@@ -109,29 +117,28 @@ export function CommentsDropdown({
 
       {isOpen && (
         <div
-          className={`absolute left-0 right-0 bg-github-bg-primary border border-github-border z-50 pb-px ${
-            isUp ? 'bottom-full rounded-t' : 'top-full rounded-b'
+          role="menu"
+          className={`${ui.menu} absolute right-0 z-50 min-w-full w-max p-1 ${
+            isUp ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
           }`}
-          style={{
-            borderTop: isUp ? undefined : 'none',
-            borderBottom: isUp ? 'none' : undefined,
-          }}
         >
           {onViewAll && (
             <button
               onClick={handleViewAll}
-              className="w-full text-left px-3 py-2 text-xs flex items-center gap-2 text-github-text-primary hover:bg-github-bg-tertiary transition-colors"
+              role="menuitem"
+              className="flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-github-text-primary transition-colors hover:bg-github-bg-tertiary"
               disabled={commentsCount === 0}
             >
-              <List size={12} />
+              <List size={15} className="text-github-text-secondary" aria-hidden="true" />
               View All Comments
             </button>
           )}
           <button
             onClick={handleDeleteAll}
-            className="w-full text-left px-3 py-2 text-xs flex items-center gap-2 text-github-text-primary hover:bg-github-bg-tertiary transition-colors"
+            role="menuitem"
+            className="flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-github-text-primary transition-colors hover:bg-github-bg-tertiary"
           >
-            <Eraser size={12} />
+            <Eraser size={15} className="text-github-text-secondary" aria-hidden="true" />
             Cleanup All Prompt
           </button>
         </div>

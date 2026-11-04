@@ -11,7 +11,7 @@ export const CommentButton: React.FC<CommentButtonProps> = React.memo(
     return (
       <button
         type="button"
-        className="absolute -right-2 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded transition-all duration-150 hover:scale-110 z-10"
+        className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-md shadow-sm transition-transform duration-150 hover:scale-110 z-10"
         data-comment-button="true"
         style={{
           backgroundColor: 'var(--color-yellow-btn-bg)',
@@ -29,8 +29,9 @@ export const CommentButton: React.FC<CommentButtonProps> = React.memo(
         onMouseDown={onMouseDown}
         onClick={(e) => e.stopPropagation()}
         title={title}
+        aria-label={title}
       >
-        <MessageSquare className="w-4 h-4" />
+        <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
     );
   },

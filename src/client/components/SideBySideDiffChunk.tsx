@@ -83,7 +83,7 @@ const isExpandedLine = (line: DiffLine | undefined): boolean => {
 // Utility function to get split line class (#10)
 const getSideBySideLineClass = (line: DiffLine | undefined, isExpanded: boolean): string => {
   if (isExpanded) {
-    return 'bg-github-bg-tertiary/80';
+    return 'bg-github-bg-secondary/70';
   }
   if (line?.type === 'delete') {
     return 'bg-diff-deletion-bg';
@@ -94,7 +94,22 @@ const getSideBySideLineClass = (line: DiffLine | undefined, isExpanded: boolean)
   if (line?.type === 'normal') {
     return 'bg-transparent';
   }
-  return 'bg-github-bg-secondary';
+  // No line on this side (pure addition/deletion opposite): hatch the cell
+  return 'diff-empty-cell';
+};
+
+// Line-number cells carry a stronger tint on changed lines, matching unified mode
+const getSideBySideGutterClass = (line: DiffLine | undefined): string => {
+  if (line?.type === 'delete') {
+    return 'bg-diff-deletion-gutter text-github-text-secondary';
+  }
+  if (line?.type === 'add') {
+    return 'bg-diff-addition-gutter text-github-text-secondary';
+  }
+  if (!line) {
+    return 'diff-empty-cell';
+  }
+  return 'bg-github-bg-secondary/60 text-github-text-muted';
 };
 
 const getClickedLineTarget = (
@@ -381,7 +396,7 @@ export function SideBySideDiffChunk({
       const max = Math.max(startLine.lineNumber, endLine.lineNumber);
       if (lineNumber >= min && lineNumber <= max) {
         let classes =
-          'after:bg-blue-100 after:absolute after:inset-0 after:opacity-30 after:border-l-4 after:border-blue-500 after:pointer-events-none';
+          'after:bg-github-primary-subtle after:absolute after:inset-0 after:border-l-3 after:border-github-primary-fg after:pointer-events-none';
         // Add top border for first line
         if (lineNumber === min) {
           classes += ' after:border-t-2';
@@ -403,7 +418,7 @@ export function SideBySideDiffChunk({
       const end = lineNumberRange[1];
 
       if (start !== undefined && end !== undefined && lineNumber >= start && lineNumber <= end) {
-        return 'after:bg-diff-selected-bg after:absolute after:inset-0 after:border-l-5 after:border-l-diff-selected-border after:pointer-events-none';
+        return 'after:bg-diff-selected-bg after:absolute after:inset-0 after:border-l-3 after:border-l-diff-selected-border after:pointer-events-none';
       }
     }
 
@@ -509,7 +524,7 @@ export function SideBySideDiffChunk({
 
   return (
     <div className="bg-github-bg-primary overflow-hidden">
-      <table className="w-full table-fixed border-collapse font-mono text-sm leading-5">
+      <table className="diff-code w-full table-fixed border-collapse">
         <tbody>
           {sideBySideLines.map((sideLine, index) => {
             const oldThreads = sideLine.oldLineNumber
@@ -658,7 +673,7 @@ export function SideBySideDiffChunk({
                   {/* Old side */}
                   <td
                     id={oldLineNavId}
-                    className={`w-[var(--line-number-width)] min-w-[var(--line-number-width)] max-w-[var(--line-number-width)] px-2 text-right text-github-text-muted bg-github-bg-secondary border-r border-github-border select-none align-top relative overflow-visible ${highlightOldCell ? cellHighlightClass : ''}`}
+                    className={`diff-line-number w-[var(--line-number-width)] min-w-[var(--line-number-width)] max-w-[var(--line-number-width)] pl-2 pr-2.5 text-right border-r border-github-border select-none align-top relative overflow-visible ${getSideBySideGutterClass(sideLine.oldLine)} ${highlightOldCell ? cellHighlightClass : ''}`}
                   >
                     <span>{sideLine.oldLineNumber || ''}</span>
                     {hoveredLine?.side === 'old' &&
@@ -695,16 +710,16 @@ export function SideBySideDiffChunk({
                     className={`w-1/2 p-0 align-top border-r border-github-border relative ${getSideBySideLineClass(sideLine.oldLine, isExpandedLine(sideLine.oldLine))} ${getSelectedLineStyle('old', sideLine)} ${highlightOldCell ? cellHighlightClass : ''}`}
                   >
                     {sideLine.oldLine && (
-                      <div className="flex items-center relative min-h-[20px] px-3">
+                      <div className="flex items-start relative min-h-[var(--code-line-height)] pl-4 pr-4">
                         {sideLine.wordLevelDiff ? (
                           <WordLevelDiffHighlighter
                             segments={sideLine.wordLevelDiff.oldSegments}
-                            className="flex-1 text-github-text-primary whitespace-pre-wrap break-all overflow-wrap-break-word select-text"
+                            className="flex-1 min-w-0 text-github-text-primary whitespace-pre-wrap break-all overflow-wrap-break-word select-text"
                           />
                         ) : (
                           <EnhancedPrismSyntaxHighlighter
                             code={sideLine.oldLine.content}
-                            className="flex-1 text-github-text-primary whitespace-pre-wrap break-all overflow-wrap-break-word select-text [&_pre]:m-0 [&_pre]:p-0 [&_pre]:!bg-transparent [&_pre]:font-inherit [&_pre]:text-inherit [&_pre]:leading-inherit [&_code]:!bg-transparent [&_code]:font-inherit [&_code]:text-inherit [&_code]:leading-inherit"
+                            className="flex-1 min-w-0 text-github-text-primary whitespace-pre-wrap break-all overflow-wrap-break-word select-text [&_pre]:m-0 [&_pre]:p-0 [&_pre]:!bg-transparent [&_pre]:font-inherit [&_pre]:text-inherit [&_pre]:leading-inherit [&_code]:!bg-transparent [&_code]:font-inherit [&_code]:text-inherit [&_code]:leading-inherit"
                             syntaxTheme={syntaxTheme}
                             filename={filename}
                             precomputedTokens={getProcomputedTokens(
@@ -720,7 +735,7 @@ export function SideBySideDiffChunk({
                   {/* New side */}
                   <td
                     id={newLineNavId}
-                    className={`w-[var(--line-number-width)] min-w-[var(--line-number-width)] max-w-[var(--line-number-width)] px-2 text-right text-github-text-muted bg-github-bg-secondary border-r border-github-border select-none align-top relative overflow-visible ${highlightNewCell ? cellHighlightClass : ''}`}
+                    className={`diff-line-number w-[var(--line-number-width)] min-w-[var(--line-number-width)] max-w-[var(--line-number-width)] pl-2 pr-2.5 text-right border-r border-github-border select-none align-top relative overflow-visible ${getSideBySideGutterClass(sideLine.newLine)} ${highlightNewCell ? cellHighlightClass : ''}`}
                   >
                     <span>{sideLine.newLineNumber || ''}</span>
                     {hoveredLine?.side === 'new' &&
@@ -754,16 +769,16 @@ export function SideBySideDiffChunk({
                     className={`w-1/2 p-0 align-top relative ${getSideBySideLineClass(sideLine.newLine, isExpandedLine(sideLine.newLine))} ${getSelectedLineStyle('new', sideLine)} ${highlightNewCell ? cellHighlightClass : ''}`}
                   >
                     {sideLine.newLine && (
-                      <div className="flex items-center relative min-h-[20px] px-3">
+                      <div className="flex items-start relative min-h-[var(--code-line-height)] pl-4 pr-4">
                         {sideLine.wordLevelDiff ? (
                           <WordLevelDiffHighlighter
                             segments={sideLine.wordLevelDiff.newSegments}
-                            className="flex-1 text-github-text-primary whitespace-pre-wrap break-all overflow-wrap-break-word select-text"
+                            className="flex-1 min-w-0 text-github-text-primary whitespace-pre-wrap break-all overflow-wrap-break-word select-text"
                           />
                         ) : (
                           <EnhancedPrismSyntaxHighlighter
                             code={sideLine.newLine.content}
-                            className="flex-1 text-github-text-primary whitespace-pre-wrap break-all overflow-wrap-break-word select-text [&_pre]:m-0 [&_pre]:p-0 [&_pre]:!bg-transparent [&_pre]:font-inherit [&_pre]:text-inherit [&_pre]:leading-inherit [&_code]:!bg-transparent [&_code]:font-inherit [&_code]:text-inherit [&_code]:leading-inherit"
+                            className="flex-1 min-w-0 text-github-text-primary whitespace-pre-wrap break-all overflow-wrap-break-word select-text [&_pre]:m-0 [&_pre]:p-0 [&_pre]:!bg-transparent [&_pre]:font-inherit [&_pre]:text-inherit [&_pre]:leading-inherit [&_code]:!bg-transparent [&_code]:font-inherit [&_code]:text-inherit [&_code]:leading-inherit"
                             syntaxTheme={syntaxTheme}
                             filename={filename}
                             precomputedTokens={getProcomputedTokens(
@@ -805,7 +820,7 @@ export function SideBySideDiffChunk({
                             }`}
                           >
                             <div className={`${layout === 'full' ? 'w-full' : 'w-1/2'}`}>
-                              <div className="m-2 mx-3">
+                              <div className="mx-4 my-3">
                                 <CommentThreadCard
                                   thread={thread}
                                   showAuthorBadges={showAuthorBadges}

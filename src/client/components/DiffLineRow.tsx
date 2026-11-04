@@ -29,7 +29,7 @@ interface DiffLineRowProps {
 const getLineClass = (line: DiffLine | ExpandedLine) => {
   // Expanded lines have a subtle different background
   if ('isExpanded' in line && line.isExpanded) {
-    return 'bg-github-bg-tertiary/80';
+    return 'bg-github-bg-secondary/70';
   }
   switch (line.type) {
     case 'add':
@@ -38,6 +38,19 @@ const getLineClass = (line: DiffLine | ExpandedLine) => {
       return 'bg-diff-deletion-bg';
     default:
       return 'bg-transparent';
+  }
+};
+
+// Changed lines get a stronger tint in the gutter so additions and deletions
+// can be scanned by the line numbers alone.
+const getGutterClass = (line: DiffLine | ExpandedLine) => {
+  switch (line.type) {
+    case 'add':
+      return 'bg-diff-addition-gutter text-github-text-secondary';
+    case 'delete':
+      return 'bg-diff-deletion-gutter text-github-text-secondary';
+    default:
+      return 'bg-github-bg-secondary/60 text-github-text-muted';
   }
 };
 
@@ -74,10 +87,14 @@ export const DiffLineRow: React.FC<DiffLineRowProps> = React.memo(
         onMouseMove={onMouseMove}
         onClick={onClick}
       >
-        <td className="w-[var(--line-number-width)] min-w-[var(--line-number-width)] max-w-[var(--line-number-width)] px-2 text-right text-github-text-muted bg-github-bg-secondary border-r border-github-border select-none align-top relative">
+        <td
+          className={`diff-line-number w-[var(--line-number-width)] min-w-[var(--line-number-width)] max-w-[var(--line-number-width)] pl-2 pr-2.5 text-right select-none align-top relative ${getGutterClass(line)}`}
+        >
           {line.oldLineNumber || ''}
         </td>
-        <td className="w-[var(--line-number-width)] min-w-[var(--line-number-width)] max-w-[var(--line-number-width)] px-2 text-right text-github-text-muted bg-github-bg-secondary border-r border-github-border select-none align-top relative overflow-visible">
+        <td
+          className={`diff-line-number w-[var(--line-number-width)] min-w-[var(--line-number-width)] max-w-[var(--line-number-width)] pl-2 pr-2.5 text-right border-r border-github-border select-none align-top relative overflow-visible ${getGutterClass(line)}`}
+        >
           <span>{line.newLineNumber || ''}</span>
           {showLineActions && (
             <>

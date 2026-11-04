@@ -61,7 +61,7 @@ describe('appearanceTheme', () => {
     expect(bootstrapAppearanceTheme()).toBe('dark');
     expect(document.documentElement.getAttribute('data-color-vision')).toBe('deuteranopia');
     expect(document.documentElement.style.getPropertyValue('--color-diff-addition-bg')).toBe(
-      '#0c2d6b',
+      '#162840',
     );
   });
 

@@ -81,8 +81,8 @@ describe('DiffQuickMenu', () => {
     const commitButtons = await screen.findAllByRole('button', {
       name: /1f23cd1/,
     });
-    const highlightedCommitButton = commitButtons.find((button) =>
-      button.className.includes('border-l-diff-selected-border'),
+    const highlightedCommitButton = commitButtons.find(
+      (button) => button.getAttribute('aria-current') === 'true',
     );
     expect(highlightedCommitButton).toBeDefined();
   });

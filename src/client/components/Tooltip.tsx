@@ -105,7 +105,7 @@ export function Tooltip({ content, children, placement = 'top', className = '' }
     'aria-describedby': isOpen ? tooltipId : undefined,
   });
   const contentClassName = [
-    'w-64 rounded-md border border-github-border bg-github-bg-primary px-3 py-2 text-xs text-github-text-primary',
+    'w-64 rounded-lg border border-github-border bg-github-bg-tertiary px-3 py-2 text-xs leading-5 text-github-text-primary shadow-lg shadow-black/20',
     className,
   ]
     .filter(Boolean)

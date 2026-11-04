@@ -15,6 +15,7 @@ import {
 import { memo, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 
 import { type DiffFile, type CommentThread } from '../../types/diff';
+import { ui } from '../styles/ui';
 import { isSafariBrowser } from '../utils/browser';
 
 import { Checkbox } from './Checkbox';
@@ -38,7 +39,7 @@ interface TreeNode {
   file?: DiffFile;
 }
 
-const TREE_ROW_PADDING_LEFT_PX = 16;
+const TREE_ROW_PADDING_LEFT_PX = 12;
 const TREE_ICON_SIZE_PX = 16;
 const TREE_ROW_GAP_PX = 8;
 const TREE_INDENT_STEP_PX = TREE_ICON_SIZE_PX + TREE_ROW_GAP_PX;
@@ -171,7 +172,7 @@ export const FileList = memo(function FileList({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const dirContainerRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const stickyContainerStyle = {
-    '--dir-row-height': 'calc(var(--spacing, 0.25rem) * 9)',
+    '--dir-row-height': 'calc(var(--spacing, 0.25rem) * 8)',
   } as CSSProperties;
 
   // Initialize with all directories expanded
@@ -346,10 +347,9 @@ export const FileList = memo(function FileList({
         >
           {node.name && (
             <div
-              className={`${shouldUseStickyDirectoryHeaders ? 'sticky ' : ''}group flex h-9 items-center gap-2 bg-github-bg-secondary px-4 hover:bg-github-bg-tertiary cursor-pointer ${
-                isReviewed ? 'opacity-70' : ''
-              }`}
+              className={`${shouldUseStickyDirectoryHeaders ? 'sticky ' : ''}group flex h-8 items-center gap-2 bg-github-bg-secondary pr-3 text-github-text-secondary hover:bg-github-bg-tertiary hover:text-github-text-primary cursor-pointer`}
               data-dir-header="true"
+              data-reviewed={isReviewed ? 'true' : undefined}
               data-tree-row="true"
               data-depth={depth}
               style={{
@@ -361,12 +361,16 @@ export const FileList = memo(function FileList({
               }}
               onClick={(event) => handleDirectoryClick(event, node.path)}
             >
-              {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+              {isExpanded ? (
+                <ChevronDown size={16} className="shrink-0 text-github-text-muted" />
+              ) : (
+                <ChevronRight size={16} className="shrink-0 text-github-text-muted" />
+              )}
               <span className="flex items-center group-hover:hidden">
                 {isExpanded ? (
-                  <FolderOpen size={16} className="text-github-text-secondary" />
+                  <FolderOpen size={16} className="text-github-text-muted" />
                 ) : (
-                  <Folder size={16} className="text-github-text-secondary" />
+                  <Folder size={16} className="text-github-text-muted" />
                 )}
               </span>
               <span className="hidden items-center pl-[2px] group-hover:flex">
@@ -382,8 +386,8 @@ export const FileList = memo(function FileList({
                 />
               </span>
               <span
-                className={`text-sm text-github-text-primary font-medium flex-1 overflow-hidden text-ellipsis whitespace-nowrap ${
-                  isReviewed ? 'line-through text-github-text-muted' : ''
+                className={`text-sm font-medium flex-1 overflow-hidden text-ellipsis whitespace-nowrap ${
+                  isReviewed ? 'text-github-text-muted' : ''
                 }`}
                 title={node.name}
               >
@@ -405,10 +409,14 @@ export const FileList = memo(function FileList({
       return (
         <div
           key={`file:${file.path}`}
-          className={`flex items-center gap-2 px-4 py-2 hover:bg-github-bg-tertiary cursor-pointer transition-colors ${
-            isReviewed ? 'opacity-70' : ''
-          } ${isSelected ? 'bg-github-bg-tertiary' : ''}`}
+          className={`flex h-8 items-center gap-2 pr-3 cursor-pointer transition-colors ${
+            isSelected
+              ? 'bg-github-primary-subtle shadow-[inset_2px_0_0_var(--color-github-primary-fg)]'
+              : 'hover:bg-github-bg-tertiary'
+          }`}
           data-file-row="true"
+          data-reviewed={isReviewed ? 'true' : undefined}
+          aria-current={isSelected ? 'true' : undefined}
           data-tree-row="true"
           data-depth={depth}
           style={{ paddingLeft: getTreeRowPaddingLeft(depth) }}
@@ -427,16 +435,23 @@ export const FileList = memo(function FileList({
           />
           {getFileIcon(node.file.status)}
           <span
-            className={`text-sm text-github-text-primary flex-1 overflow-hidden text-ellipsis whitespace-nowrap ${
-              isReviewed ? 'line-through text-github-text-muted' : ''
-            }`}
+            className={`text-sm flex-1 overflow-hidden text-ellipsis whitespace-nowrap ${
+              isReviewed ? 'text-github-text-muted' : 'text-github-text-primary'
+            } ${isSelected ? 'font-medium' : ''}`}
             title={node.file.path}
           >
             {node.name}
           </span>
           {commentCount > 0 && (
-            <span className="text-github-warning text-sm font-medium ml-auto flex items-center gap-1">
-              <MessageSquare size={14} />
+            <span
+              className="ml-auto inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-1.5 text-2xs font-semibold tabular-nums"
+              style={{
+                backgroundColor: 'var(--color-yellow-path-bg)',
+                color: 'var(--color-yellow-path-text)',
+              }}
+              aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}
+            >
+              <MessageSquare size={12} aria-hidden="true" />
               {commentCount}
             </span>
           )}
@@ -449,50 +464,52 @@ export const FileList = memo(function FileList({
 
   return (
     <div className="h-full flex flex-col">
-      <div className="px-4 py-3 border-b border-github-border bg-github-bg-tertiary">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-github-text-primary m-0">
-            Files changed ({files.length})
+      <div className="px-3 pt-3.5 pb-3 border-b border-github-border">
+        <div className="flex items-center justify-between gap-2 mb-3 pl-1">
+          <h3 className="flex items-center gap-2 text-sm font-semibold whitespace-nowrap text-github-text-primary m-0">
+            Files changed{' '}
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-github-bg-tertiary px-1.5 text-2xs font-semibold tabular-nums text-github-text-secondary">
+              {files.length}
+            </span>
           </h3>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5">
             <span
-              className="inline-flex gap-1 text-right text-xs font-medium whitespace-nowrap"
+              className="inline-flex gap-1.5 font-mono text-xs font-semibold tabular-nums whitespace-nowrap"
               title="Total additions and deletions"
               aria-label={`${diffTotals.additions} additions and ${diffTotals.deletions} deletions`}
             >
               <span className="text-github-accent">+{diffTotals.additions}</span>
-              <span className="text-github-danger">-{diffTotals.deletions}</span>
+              <span className="text-github-danger">−{diffTotals.deletions}</span>
             </span>
             <button
               onClick={toggleAllDirectories}
-              className="p-1 hover:bg-github-bg-primary rounded transition-colors"
+              className={ui.iconButtonSm}
               title={isAllExpanded ? 'Collapse all' : 'Expand all'}
+              aria-label={isAllExpanded ? 'Collapse all folders' : 'Expand all folders'}
             >
-              {isAllExpanded ? (
-                <ChevronsDownUp size={16} className="text-github-text-secondary" />
-              ) : (
-                <ChevronsUpDown size={16} className="text-github-text-secondary" />
-              )}
+              {isAllExpanded ? <ChevronsDownUp size={16} /> : <ChevronsUpDown size={16} />}
             </button>
           </div>
         </div>
         <div className="relative">
           <Search
-            size={16}
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-github-text-muted"
+            size={15}
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-github-text-muted"
+            aria-hidden="true"
           />
           <input
             type="text"
-            placeholder="Filter files..."
+            placeholder="Filter files…"
+            aria-label="Filter files"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm bg-github-bg-primary border border-github-border rounded-md focus:outline-none focus:border-github-accent text-github-text-primary placeholder-github-text-muted"
+            className={`${ui.input} pl-8`}
           />
         </div>
       </div>
 
       <div
-        className="flex-1 overflow-y-auto relative z-0"
+        className="flex-1 overflow-y-auto relative z-0 pb-2"
         style={stickyContainerStyle}
         ref={scrollContainerRef}
       >

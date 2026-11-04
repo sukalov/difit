@@ -633,7 +633,7 @@ const getMarkdownComponents = (syntaxTheme?: DiffViewerBodyProps['syntaxTheme'])
         href={safeHref}
         target={isExternal ? '_blank' : undefined}
         rel={isExternal ? 'noreferrer' : undefined}
-        className="text-sky-400 hover:text-sky-300 underline underline-offset-4"
+        className="text-github-primary-fg underline decoration-github-primary-fg/40 underline-offset-4 hover:decoration-github-primary-fg"
       >
         {children}
       </a>
@@ -1201,7 +1201,7 @@ export function NotebookDiffViewer(props: DiffViewerBodyProps) {
 
   return (
     <div className="bg-github-bg-primary">
-      <div className="flex items-center justify-between border-b border-github-border px-4 py-2">
+      <div className="flex items-center justify-between border-b border-github-border bg-github-bg-secondary/50 px-3 py-2">
         <PreviewModeTabs mode={mode} hasFullPreview={hasFullPreview} onModeChange={setMode} />
       </div>
 

@@ -3,6 +3,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useHotkeys, useHotkeysContext } from 'react-hotkeys-hook';
 
 import type { CommentThread } from '../../types/diff';
+import { ui } from '../styles/ui';
 
 import { CommentThreadCard } from './CommentThreadCard';
 import type { AppearanceSettings } from './SettingsModal';
@@ -132,42 +133,50 @@ export function CommentsListModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative max-h-[80vh] w-full max-w-4xl overflow-hidden rounded-lg border border-github-border bg-github-bg-primary shadow-lg">
-        <div className="sticky top-0 border-b border-github-border bg-github-bg-primary px-6 py-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-github-text-primary">All Comments</h2>
-            <button
-              onClick={onClose}
-              className="text-github-text-secondary transition-colors hover:text-github-text-primary"
-              aria-label="Close comments list"
-            >
-              <X size={20} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/55" onClick={onClose} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="comments-dialog-title"
+        className={`${ui.dialog} max-h-[85vh] max-w-4xl`}
+      >
+        <div className="shrink-0 border-b border-github-border px-6 py-4">
+          <div className="mb-1.5 flex items-center justify-between gap-4">
+            <h2 id="comments-dialog-title" className={ui.dialogTitle}>
+              All Comments
+            </h2>
+            <button onClick={onClose} className={ui.iconButton} aria-label="Close comments list">
+              <X size={18} />
             </button>
           </div>
-          <div className="text-xs text-github-text-secondary">
-            <span className="font-mono">j/k</span> or <span className="font-mono">↑/↓</span> to
-            navigate • <span className="font-mono">Enter</span> to jump •{' '}
-            <span className="font-mono">d</span> to resolve • <span className="font-mono">Esc</span>{' '}
-            to close
+          <div className="text-xs leading-5 text-github-text-secondary">
+            <span className="font-mono text-github-text-primary">j/k</span> or{' '}
+            <span className="font-mono text-github-text-primary">↑/↓</span> to navigate ·{' '}
+            <span className="font-mono text-github-text-primary">Enter</span> to jump ·{' '}
+            <span className="font-mono text-github-text-primary">d</span> to resolve ·{' '}
+            <span className="font-mono text-github-text-primary">Esc</span> to close
           </div>
         </div>
 
-        <div className="max-h-[calc(80vh-120px)] overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-github-bg-primary/40">
           <div className="p-6">
             {sortedThreads.length === 0 ? (
               <p className="text-center text-github-text-secondary">No comments yet</p>
             ) : (
               <>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {sortedThreads.map((thread, index) => (
                     <div
                       key={thread.id}
                       ref={(el) => {
                         commentRefs.current[index] = el;
                       }}
-                      className={selectedIndex === index ? 'rounded ring-2 ring-blue-500' : ''}
+                      className={
+                        selectedIndex === index
+                          ? 'rounded-lg ring-2 ring-github-primary-fg ring-offset-2 ring-offset-github-bg-secondary'
+                          : ''
+                      }
                     >
                       <CommentThreadCard
                         thread={thread}
@@ -192,7 +201,7 @@ export function CommentsListModal({
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 border-t border-github-border pt-4 text-center text-xs text-github-text-secondary">
+                <div className="mt-5 border-t border-github-border pt-4 text-center text-xs tabular-nums text-github-text-secondary">
                   {selectedIndex + 1} of {sortedThreads.length} threads
                 </div>
               </>

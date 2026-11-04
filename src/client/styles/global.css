@@ -1,54 +1,175 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens.
+ *
+ * Colors default to the dark palette here so utilities exist at build time;
+ * the active palette is applied at runtime by utils/appearanceTheme.ts.
+ *
+ * Type scale is rem-based and anchored to the browser's default font size
+ * (16px), so it honours the user's browser/OS text size preference. The
+ * "Font size" setting scales everything through --app-ui-scale.
+ */
 @theme {
-  --color-github-bg-primary: #0d1117;
-  --color-github-bg-secondary: #161b22;
-  --color-github-bg-tertiary: #21262d;
-  --color-github-border: #30363d;
-  --color-github-text-primary: #f0f6fc;
-  --color-github-text-secondary: #8b949e;
-  --color-github-text-muted: #6e7681;
-  --color-github-accent: #238636;
-  --color-github-danger: #da3633;
-  --color-github-warning: #d29922;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Inter", "Noto Sans",
+    Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: var(--app-code-font-family);
 
-  --color-diff-addition-bg: #0d4429;
-  --color-diff-addition-border: #1b7c3d;
-  --color-diff-deletion-bg: #67060c;
-  --color-diff-deletion-border: #da3633;
-  --color-diff-neutral-bg: #21262d;
-  --color-diff-selected-bg: #ae7c1426;
-  --color-diff-selected-border: #ae7c1466;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
 
-  --color-comment-bg: #1c2128;
-  --color-comment-border: #373e47;
-  --color-comment-text: #e6edf3;
+  --color-github-bg-primary: #0f1216;
+  --color-github-bg-secondary: #161a20;
+  --color-github-bg-tertiary: #1f242b;
+  --color-github-border: #2b313a;
+  --color-github-border-strong: #5b6370;
+  --color-github-text-primary: #e6e9ed;
+  --color-github-text-secondary: #b2b9c3;
+  --color-github-text-muted: #8b94a1;
+  --color-github-accent: #4cc36c;
+  --color-github-danger: #f6736b;
+  --color-github-warning: #dcaa3c;
+  --color-github-primary: #3a66db;
+  --color-github-primary-fg: #86a8ff;
+  --color-github-primary-subtle: rgba(58, 102, 219, 0.2);
+
+  --color-diff-addition-bg: #152c1e;
+  --color-diff-addition-gutter: #183d24;
+  --color-diff-addition-border: #2ea043;
+  --color-diff-deletion-bg: #341c1e;
+  --color-diff-deletion-gutter: #502424;
+  --color-diff-deletion-border: #f85149;
+  --color-diff-neutral-bg: #1f242b;
+  --color-diff-selected-bg: rgba(210, 153, 34, 0.16);
+  --color-diff-selected-border: rgba(210, 153, 34, 0.7);
+
+  --color-comment-bg: #1a1f26;
+  --color-comment-border: #3a3f47;
+  --color-comment-text: #e6e9ed;
 }
 
-/* CSS Custom Properties for dynamic theming */
 :root {
-  --app-font-size: 14px;
-  --app-font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-}
+  --app-ui-scale: 1;
+  --app-code-font-family:
+    ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", "Cascadia Code", Menlo, Consolas,
+    "Liberation Mono", monospace;
 
-/* Global styles */
-html,
-body {
-  background-color: var(--color-github-bg-primary);
-  color: var(--color-github-text-primary);
-  font-family: var(--app-font-family);
-  line-height: 1.5;
-  font-size: var(--app-font-size);
-}
+  /* Code is set a step below UI body text with generous leading: long diff
+     sessions read better with more air between lines than between letters. */
+  --code-font-size: 0.875rem;
+  --code-line-height: 1.375rem;
 
-/* Enable smooth transition from fixed width to auto (Chrome/Edge 129+ only) */
-:root {
+  --color-cursor-bg: color-mix(in srgb, var(--color-github-primary-fg) 14%, transparent);
+  --color-cursor-ring: color-mix(in srgb, var(--color-github-primary-fg) 60%, transparent);
+
+  /* Enable smooth transition from fixed width to auto (Chrome/Edge 129+ only) */
   interpolate-size: allow-keywords;
 }
 
-button {
-  cursor: pointer;
+@layer base {
+  /* The root size is the rem anchor for the whole scale; keep body-text
+     sizing off <html> so it doesn't shrink every rem-based value. */
+  html {
+    font-size: calc(100% * var(--app-ui-scale));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html,
+  body {
+    background-color: var(--color-github-bg-primary);
+    color: var(--color-github-text-primary);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+  }
+
+  body {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-github-primary-fg);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-github-primary-fg) 32%, transparent);
+  }
+
+  ::placeholder {
+    color: var(--color-github-text-muted);
+    opacity: 1;
+  }
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.375rem;
+    border: 1px solid var(--color-github-border);
+    border-bottom-width: 2px;
+    border-radius: 0.375rem;
+    background-color: var(--color-github-bg-tertiary);
+    color: var(--color-github-text-primary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1;
+  }
+}
+
+/* Code surfaces (diff tables, code previews) */
+.diff-code {
+  font-family: var(--font-mono);
+  font-size: var(--code-font-size);
+  line-height: var(--code-line-height);
+  tab-size: 4;
+}
+
+/* A review tool must show the exact characters: ligature fonts such as Fira
+   Code would otherwise render "...", "!=" or "->" as single glyphs. */
+.diff-code,
+.font-mono,
+code,
+pre,
+kbd {
+  font-variant-ligatures: none;
+}
+
+.diff-line-number {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9em;
+}
+
+/* Split view: the side that has no counterpart line */
+.diff-empty-cell {
+  background-color: var(--color-github-bg-secondary);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--color-github-border) 55%, transparent) 6px 7px
+  );
 }
 
 .mermaid-diagram svg {
@@ -81,23 +202,6 @@ button {
   animation: sparkle-rise 0.8s ease-out both;
 }
 
-/* Add smooth transitions for theme changes only to elements that change colors */
-html,
-body,
-.bg-github-bg-primary,
-.bg-github-bg-secondary,
-.bg-github-bg-tertiary,
-[class*="bg-github"],
-[class*="text-github"],
-[class*="border-github"],
-[class*="bg-diff"],
-[class*="border-diff"] {
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.3s ease;
-}
-
 /* Keyboard navigation cursor styles for unified mode (tr level) */
 tr.keyboard-cursor td {
   position: relative;
@@ -108,7 +212,7 @@ tr.keyboard-cursor td::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-color: rgba(255, 253, 84, 0.2);
+  background-color: var(--color-cursor-bg);
   pointer-events: none;
   z-index: 1;
 }
@@ -116,36 +220,32 @@ tr.keyboard-cursor td::before {
 /* Add border to the first cell only (unified mode) */
 tr.keyboard-cursor td:first-child::before {
   box-shadow:
-    inset 1px 0 0 0 rgba(255, 253, 84, 0.4),
-    inset 0 1px 0 0 rgba(255, 253, 84, 0.4),
-    inset 0 -1px 0 0 rgba(255, 253, 84, 0.4);
+    inset 2px 0 0 0 var(--color-github-primary-fg),
+    inset 0 1px 0 0 var(--color-cursor-ring),
+    inset 0 -1px 0 0 var(--color-cursor-ring);
 }
 
 /* Add border to the last cell only (unified mode) */
 tr.keyboard-cursor td:last-child::before {
   box-shadow:
-    inset -1px 0 0 0 rgba(255, 253, 84, 0.4),
-    inset 0 1px 0 0 rgba(255, 253, 84, 0.4),
-    inset 0 -1px 0 0 rgba(255, 253, 84, 0.4);
+    inset -1px 0 0 0 var(--color-cursor-ring),
+    inset 0 1px 0 0 var(--color-cursor-ring),
+    inset 0 -1px 0 0 var(--color-cursor-ring);
 }
 
 /* Add border to middle cells (unified mode) */
 tr.keyboard-cursor td:not(:first-child):not(:last-child)::before {
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 253, 84, 0.4),
-    inset 0 -1px 0 0 rgba(255, 253, 84, 0.4);
+    inset 0 1px 0 0 var(--color-cursor-ring),
+    inset 0 -1px 0 0 var(--color-cursor-ring);
 }
 
 /* Focused-file indicator for keyboard navigation: highlights the header of
    the file that currently holds the cursor, so the focused file stays visible
    even when its diff is collapsed */
 .keyboard-focused-file-header {
-  /* #3fb950: brighter green than --color-github-accent so the focused header
-     stands out from the accent-colored top border every file header has */
-  background-image: linear-gradient(rgba(63, 185, 80, 0.1), rgba(63, 185, 80, 0.1));
-  box-shadow:
-    inset 3px 0 0 0 #3fb950,
-    inset 0 0 0 1px rgba(63, 185, 80, 0.45);
+  background-image: linear-gradient(var(--color-cursor-bg), var(--color-cursor-bg));
+  box-shadow: inset 3px 0 0 0 var(--color-github-primary-fg);
 }
 
 /* Keyboard navigation cursor styles for split mode (td level) */
@@ -158,8 +258,8 @@ td.keyboard-cursor::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-color: rgba(255, 253, 84, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(255, 253, 84, 0.4);
+  background-color: var(--color-cursor-bg);
+  box-shadow: inset 0 0 0 1px var(--color-cursor-ring);
   pointer-events: none;
   z-index: 1;
 }
@@ -179,34 +279,33 @@ tr.comment-selected td::after {
 }
 
 tr.comment-selected td:first-child::after {
-  border-left: 5px solid var(--color-diff-selected-border);
+  border-left: 3px solid var(--color-diff-selected-border);
 }
 
 tr.drag-selected td {
   position: relative;
 }
 
-/* Colors match the Tailwind blue-100 / blue-500 utilities used in split mode */
+/* Matches the primary-tinted drag selection used in split mode */
 tr.drag-selected td::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-color: #dbeafe;
-  opacity: 0.3;
-  border: 0 solid #3b82f6;
+  background-color: var(--color-github-primary-subtle);
+  border: 0 solid var(--color-github-primary-fg);
   pointer-events: none;
 }
 
 tr.drag-selected td:first-child::after {
-  border-left-width: 4px;
+  border-left-width: 3px;
 }
 
 tr.drag-selected-first td::after {
-  border-top-width: 2px;
+  border-top-width: 1px;
 }
 
 tr.drag-selected-last td::after {
-  border-bottom-width: 2px;
+  border-bottom-width: 1px;
 }
 
 /* Word highlighting styles */
@@ -217,62 +316,66 @@ tr.drag-selected-last td::after {
 }
 
 .word-highlight {
-  background-color: var(--word-highlight-color, #fffd54);
-  border-radius: 2px;
+  background-color: var(--word-highlight-color);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--word-highlight-color);
 }
 
 /* Browser native UI color scheme (scrollbars, form elements, etc.) */
 [data-theme="dark"] {
   color-scheme: dark;
+  --word-highlight-color: rgba(242, 193, 78, 0.26);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-}
-
-/* Dark theme word highlight */
-[data-theme="dark"] {
-  --word-highlight-color: rgba(255, 253, 84, 0.3);
-}
-
-/* Light theme word highlight */
-[data-theme="light"] {
-  --word-highlight-color: #fffd54;
+  --word-highlight-color: #fde68a;
 }
 
 /* Word-level diff highlighting */
 .word-diff-added {
   background-color: var(--word-diff-added-bg);
-  border-radius: 2px;
+  border-radius: 3px;
   padding: 0 1px;
 }
 
 .word-diff-removed {
   background-color: var(--word-diff-removed-bg);
-  border-radius: 2px;
+  border-radius: 3px;
   padding: 0 1px;
 }
 
-/* Dark theme word-level diff colors (GitHub-like) */
+/* Dark theme word-level diff colors */
 :root,
 [data-theme="dark"] {
-  --word-diff-added-bg: rgba(63, 185, 80, 0.4);
-  --word-diff-removed-bg: rgba(248, 81, 73, 0.4);
+  --word-diff-added-bg: rgba(46, 160, 67, 0.4);
+  --word-diff-removed-bg: rgba(248, 81, 73, 0.38);
 }
 
 /* Light theme word-level diff colors */
 [data-theme="light"] {
-  --word-diff-added-bg: rgba(63, 185, 80, 0.5);
-  --word-diff-removed-bg: rgba(248, 81, 73, 0.5);
+  --word-diff-added-bg: #abf2bc;
+  --word-diff-removed-bg: #ffcbc6;
 }
 
 /* Deuteranopia (red-green colorblind) word-level diff colors: blue/orange */
 [data-color-vision="deuteranopia"][data-theme="dark"] {
-  --word-diff-added-bg: rgba(88, 166, 255, 0.4);
+  --word-diff-added-bg: rgba(56, 139, 253, 0.4);
   --word-diff-removed-bg: rgba(210, 153, 34, 0.4);
 }
 
 [data-color-vision="deuteranopia"][data-theme="light"] {
-  --word-diff-added-bg: rgba(9, 105, 218, 0.3);
+  --word-diff-added-bg: rgba(9, 105, 218, 0.22);
   --word-diff-removed-bg: rgba(191, 135, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

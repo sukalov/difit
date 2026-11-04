@@ -23,10 +23,6 @@ function getTreeRow(title: string): HTMLElement {
   return row as HTMLElement;
 }
 
-function getLabel(title: string): HTMLElement {
-  return screen.getByTitle(title);
-}
-
 describe('FileList', () => {
   it('renders total additions and deletions beside the file count', () => {
     render(
@@ -44,13 +40,13 @@ describe('FileList', () => {
       />,
     );
 
-    expect(screen.getByText('Files changed (2)')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Files changed 2' })).toBeInTheDocument();
     expect(screen.getByLabelText('5 additions and 5 deletions')).toBeInTheDocument();
     expect(screen.getByText('+5')).toBeInTheDocument();
-    expect(screen.getByText('-5')).toBeInTheDocument();
+    expect(screen.getByText('−5')).toBeInTheDocument();
   });
 
-  it('strikes through directories when all descendant files are reviewed', () => {
+  it('marks directories as reviewed when all descendant files are reviewed', () => {
     const files = [
       createFile('src/cli/index.ts'),
       createFile('src/client/App.tsx'),
@@ -68,12 +64,9 @@ describe('FileList', () => {
       <FileList {...props} reviewedFiles={new Set(['README.md', 'src/cli/index.ts'])} />,
     );
 
-    expect(getLabel('src')).not.toHaveClass('line-through');
-    expect(getTreeRow('src')).not.toHaveClass('opacity-70');
-    expect(getLabel('cli')).toHaveClass('line-through');
-    expect(getTreeRow('cli')).toHaveClass('opacity-70');
-    expect(getLabel('client')).not.toHaveClass('line-through');
-    expect(getTreeRow('client')).not.toHaveClass('opacity-70');
+    expect(getTreeRow('src')).not.toHaveAttribute('data-reviewed', 'true');
+    expect(getTreeRow('cli')).toHaveAttribute('data-reviewed', 'true');
+    expect(getTreeRow('client')).not.toHaveAttribute('data-reviewed', 'true');
 
     rerender(
       <FileList
@@ -82,12 +75,9 @@ describe('FileList', () => {
       />,
     );
 
-    expect(getLabel('src')).toHaveClass('line-through');
-    expect(getTreeRow('src')).toHaveClass('opacity-70');
-    expect(getLabel('cli')).toHaveClass('line-through');
-    expect(getTreeRow('cli')).toHaveClass('opacity-70');
-    expect(getLabel('client')).toHaveClass('line-through');
-    expect(getTreeRow('client')).toHaveClass('opacity-70');
+    expect(getTreeRow('src')).toHaveAttribute('data-reviewed', 'true');
+    expect(getTreeRow('cli')).toHaveAttribute('data-reviewed', 'true');
+    expect(getTreeRow('client')).toHaveAttribute('data-reviewed', 'true');
   });
 
   it('marks all files in a folder as reviewed via the directory checkbox', () => {

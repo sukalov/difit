@@ -62,8 +62,8 @@ describe('RevisionSelector', () => {
     const branchButton = screen.getByRole('button', { name: 'main' });
     const commitButton = screen.getByRole('button', { name: /abc1234/ });
 
-    expect(branchButton).toHaveClass('border-l-diff-selected-border');
-    expect(commitButton).toHaveClass('border-l-diff-selected-border');
+    expect(branchButton).toHaveAttribute('aria-current', 'true');
+    expect(commitButton).toHaveAttribute('aria-current', 'true');
   });
 
   it('filters options by the search query', () => {

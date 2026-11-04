@@ -60,7 +60,6 @@ function SuggestionLines({
             line={createSuggestionLine(type, line)}
             filename={filename}
             syntaxTheme={syntaxTheme}
-            showPrefixBorder={false}
           />
         </div>
       ))}
@@ -136,7 +135,7 @@ const getCommentMarkdownComponents = (syntaxTheme?: AppearanceSettings['syntaxTh
         href={safeHref}
         target={isExternal ? '_blank' : undefined}
         rel={isExternal ? 'noreferrer' : undefined}
-        className="text-sky-400 hover:text-sky-300 underline underline-offset-4"
+        className="text-github-primary-fg underline decoration-github-primary-fg/40 underline-offset-4 hover:decoration-github-primary-fg"
       >
         {children}
       </a>

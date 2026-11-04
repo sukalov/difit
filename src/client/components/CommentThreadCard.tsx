@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { type CommentThread, type DiffCommentMessage } from '../../types/diff';
 import { useClickOutside } from '../hooks/useClickOutside';
+import { ui } from '../styles/ui';
 import { copyTextToClipboard } from '../utils/clipboard';
 
 import { CommentBodyRenderer } from './CommentBodyRenderer';
@@ -88,7 +89,7 @@ function ThreadMessageItem({
           <div className="min-w-0 flex-1">
             {showAuthorHeader && (
               <div className="mb-2 flex min-w-0 items-center gap-2 pr-2 text-xs text-github-text-secondary">
-                <span className="inline-flex items-center rounded-full border border-github-border bg-github-bg-primary px-2 py-0.5 text-[11px] font-medium text-github-text-primary">
+                <span className="inline-flex items-center rounded-full border border-github-border bg-github-bg-secondary px-2 py-0.5 text-2xs font-medium text-github-text-primary">
                   {message.author}
                 </span>
               </div>
@@ -119,8 +120,8 @@ function ThreadMessageItem({
                     setIsConfirming(false);
                     onResolveOrDelete();
                   }}
-                  className={`whitespace-nowrap rounded border border-github-border bg-github-bg-tertiary px-2 py-1 text-xs font-medium transition-all hover:bg-github-bg-primary ${
-                    isRootMessage ? 'text-green-700 hover:text-green-800' : 'text-github-danger'
+                  className={`${ui.buttonSecondarySm} ${
+                    isRootMessage ? '!text-github-accent' : '!text-github-danger'
                   }`}
                 >
                   {isRootMessage ? 'Resolve' : 'Delete'}
@@ -131,7 +132,7 @@ function ThreadMessageItem({
                     e.stopPropagation();
                     setIsConfirming(false);
                   }}
-                  className="whitespace-nowrap rounded border border-github-border bg-github-bg-tertiary px-2 py-1 text-xs text-github-text-primary transition-all hover:bg-github-bg-primary"
+                  className={ui.buttonSecondarySm}
                 >
                   Cancel
                 </button>
@@ -142,10 +143,11 @@ function ThreadMessageItem({
                   <button
                     type="button"
                     onClick={handleStartEdit}
-                    className="rounded border border-github-border bg-github-bg-tertiary p-1.5 text-github-text-primary transition-all hover:bg-github-bg-primary"
+                    className={`${ui.iconButtonSm} border border-github-border`}
                     title="Edit message"
+                    aria-label="Edit message"
                   >
-                    <Edit2 size={12} />
+                    <Edit2 size={14} />
                   </button>
                 )}
                 <button
@@ -158,13 +160,15 @@ function ThreadMessageItem({
                     }
                     onResolveOrDelete();
                   }}
-                  className={`rounded border border-github-border bg-github-bg-tertiary p-1.5 transition-all hover:bg-github-bg-primary ${
-                    isRootMessage ? 'text-green-700 hover:text-green-800' : 'text-github-danger'
+                  className={`${ui.iconButtonSm} border border-github-border ${
+                    isRootMessage
+                      ? '!text-github-accent hover:!bg-github-accent/10'
+                      : '!text-github-danger hover:!bg-github-danger/10'
                   }`}
                   title={actionLabel}
                   aria-label={actionLabel}
                 >
-                  {isRootMessage ? <Check size={12} /> : <Trash2 size={12} />}
+                  {isRootMessage ? <Check size={14} strokeWidth={2.5} /> : <Trash2 size={14} />}
                 </button>
               </div>
             ))}
@@ -242,9 +246,10 @@ export function CommentThreadCard({
   return (
     <div
       id={`comment-thread-${thread.id}`}
-      className={`rounded-md border border-yellow-600/50 border-l-4 border-l-yellow-400 bg-github-bg-tertiary p-3 shadow-sm transition-all ${
+      className={`rounded-lg border border-github-border border-l-[3px] bg-github-bg-primary px-4 py-3 font-sans text-sm shadow-sm transition-shadow ${
         onClick ? 'cursor-pointer hover:shadow-md' : ''
       }`}
+      style={{ borderLeftColor: 'var(--color-yellow-btn-hover-border)' }}
       onClick={onClick}
     >
       <div className={`flex items-center justify-between gap-3 ${isCollapsed ? '' : 'mb-3'}`}>
@@ -255,12 +260,12 @@ export function CommentThreadCard({
             aria-expanded={!isCollapsed}
             aria-label={isCollapsed ? 'Expand thread' : 'Collapse thread'}
             title={isCollapsed ? 'Expand thread' : 'Collapse thread'}
-            className="shrink-0 rounded p-0.5 text-github-text-secondary transition-colors hover:bg-github-bg-primary hover:text-github-text-primary"
+            className="-ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-github-text-secondary transition-colors hover:bg-github-bg-tertiary hover:text-github-text-primary"
           >
-            {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+            {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
           </button>
           <span
-            className="font-mono px-1 py-0.5 rounded overflow-hidden text-ellipsis whitespace-nowrap"
+            className="font-mono px-1.5 py-0.5 rounded-md overflow-hidden text-ellipsis whitespace-nowrap"
             style={{
               backgroundColor: 'var(--color-yellow-path-bg)',
               color: 'var(--color-yellow-path-text)',
@@ -270,7 +275,7 @@ export function CommentThreadCard({
           </span>
           {thread.isOutdated && (
             <span
-              className="inline-flex h-5 shrink-0 items-center rounded-full border border-github-text-muted px-2 text-[10px] font-medium text-github-text-muted"
+              className={`${ui.badge} border-github-border-strong text-github-text-secondary`}
               title="Code has changed since this comment was made"
               aria-label="Outdated comment"
             >
@@ -302,7 +307,7 @@ export function CommentThreadCard({
             <button
               type="button"
               onClick={handleCopyThread}
-              className="whitespace-nowrap rounded px-2 py-1 text-xs transition-all"
+              className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-medium transition-colors"
               style={{
                 backgroundColor: 'var(--color-yellow-btn-bg)',
                 color: 'var(--color-yellow-btn-text)',
@@ -310,8 +315,8 @@ export function CommentThreadCard({
               }}
               title="Copy thread prompt for AI coding agent"
             >
-              <span className="inline-flex items-center gap-1">
-                <Copy size={12} />
+              <span className="inline-flex items-center gap-1.5">
+                {isCopied ? <Check size={13} /> : <Copy size={13} />}
                 {isCopied ? 'Copied!' : 'Copy Prompt'}
               </span>
             </button>
@@ -375,7 +380,7 @@ export function CommentThreadCard({
                 data-reply-trigger="true"
                 onFocus={() => setIsReplying(true)}
                 onClick={() => setIsReplying(true)}
-                className="w-full cursor-text rounded border border-github-border bg-github-bg-secondary px-3 py-1.5 text-left text-sm text-github-text-muted transition-colors hover:border-github-text-secondary"
+                className="h-8 w-full cursor-text rounded-md border border-github-border bg-github-bg-secondary px-3 text-left text-sm text-github-text-muted transition-colors hover:border-github-border-strong"
               >
                 Write a reply...
               </button>

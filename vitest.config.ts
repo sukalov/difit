@@ -8,6 +8,13 @@ const virtualViteEnvModuleId = '\0virtual:@vite/env';
 const viteEnvStubPath = resolveFromRoot('vitest.env.stub.ts');
 const viteEnvClientPathPattern = /\/vite\/dist\/client\/env\.mjs$/;
 
+// Node 25+ ships a global `localStorage` that shadows happy-dom's (and is
+// undefined without --localstorage-file), so opt test workers out of it.
+// Older Node versions don't know the flag, so only pass it where supported.
+const workerExecArgv = process.allowedNodeEnvironmentFlags.has('--no-experimental-webstorage')
+  ? ['--no-experimental-webstorage']
+  : [];
+
 export default defineConfig({
   test: {
     globals: true,
@@ -15,6 +22,7 @@ export default defineConfig({
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'dev/**/*.test.ts'],
     setupFiles: ['./vitest.setup.ts'],
     pool: 'forks',
+    execArgv: workerExecArgv,
   },
   resolve: {
     alias: [

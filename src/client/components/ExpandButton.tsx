@@ -10,6 +10,8 @@ interface ExpandButtonProps {
   onExpandDown?: () => void;
   onExpandAll?: () => void;
   isLoading?: boolean;
+  /** Number of line-number columns the diff table shows (2 unified, 1 split) */
+  gutterColumns?: 1 | 2;
 }
 
 // Memoized to avoid unnecessary re-renders (#8)
@@ -20,6 +22,7 @@ export const ExpandButton = memo(function ExpandButton({
   onExpandDown,
   onExpandAll,
   isLoading = false,
+  gutterColumns = 2,
 }: ExpandButtonProps) {
   if (hiddenLines <= 0) {
     return null;
@@ -27,9 +30,14 @@ export const ExpandButton = memo(function ExpandButton({
 
   const lineLabel = `${hiddenLines} ${hiddenLines === 1 ? 'line' : 'lines'}`;
   const showOnlyExpandAll = hiddenLines <= DEFAULT_EXPAND_COUNT;
-  const gridClass = 'grid-cols-[var(--line-number-width)_1fr]';
+  // Matches the width of the line-number gutter so the expand controls sit
+  // directly above the line numbers they reveal.
+  const gridClass =
+    gutterColumns === 1
+      ? 'grid-cols-[var(--line-number-width)_1fr]'
+      : 'grid-cols-[calc(var(--line-number-width)*2)_1fr]';
   const iconButtonClass =
-    'flex flex-1 w-full items-center justify-center py-1 text-github-text-primary hover:bg-github-bg-secondary hover:text-github-text-muted transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
+    'flex flex-1 w-full min-h-7 items-center justify-center text-github-text-secondary hover:bg-github-primary-subtle hover:text-github-primary-fg transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
   const actions: {
     key: string;
@@ -66,9 +74,9 @@ export const ExpandButton = memo(function ExpandButton({
 
   return (
     <div
-      className={`grid w-full border-l border-r border-github-border bg-github-bg-tertiary  text-sm ${gridClass}`}
+      className={`diff-code grid w-full border-y border-github-border/70 first:border-t-0 bg-github-bg-secondary ${gridClass}`}
     >
-      <div className="flex flex-col items-stretch justify-center gap-0.5 border-r border-github-border">
+      <div className="flex flex-col items-stretch justify-center border-r border-github-border">
         {isLoading ? (
           <Loader2
             size={14}
@@ -91,8 +99,8 @@ export const ExpandButton = memo(function ExpandButton({
           ))
         )}
       </div>
-      <div className="flex items-center justify-start px-3 py-1.5 font-mono text-github-text-muted select-none">
-        {lineLabel}
+      <div className="flex items-center justify-start px-4 py-1 font-sans text-xs text-github-text-secondary select-none">
+        {lineLabel} hidden
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
 
+import { ui } from '../styles/ui';
+
 import { CommentBodyRenderer, hasSuggestionInBody } from './CommentBodyRenderer';
 import type { AppearanceSettings } from './SettingsModal';
 import { SuggestionTemplateButton } from './SuggestionTemplateButton';
@@ -67,38 +69,37 @@ export function CommentForm({
     <form
       className={
         embedded
-          ? 'bg-transparent'
-          : 'm-2 mx-3 rounded-md border border-yellow-600/50 border-l-4 border-l-yellow-400 bg-github-bg-tertiary p-3'
+          ? 'bg-transparent font-sans text-sm'
+          : 'mx-4 my-3 rounded-lg border border-github-border border-l-[3px] bg-github-bg-primary p-3.5 font-sans text-sm shadow-sm'
       }
+      style={embedded ? undefined : { borderLeftColor: 'var(--color-yellow-btn-hover-border)' }}
       onSubmit={handleSubmit}
       onClick={(e) => e.stopPropagation()}
       data-empty={!body.trim()}
     >
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-medium" style={{ color: 'var(--color-yellow-path-text)' }}>
+      <div className="flex items-center justify-between gap-3 mb-2.5">
+        <span className="text-sm font-semibold" style={{ color: 'var(--color-yellow-path-text)' }}>
           {title}
         </span>
         {hasSuggestion ? (
-          <div className="flex items-center border border-github-border rounded-md overflow-hidden">
+          <div className={ui.segmentGroup} role="group" aria-label="Comment mode">
             <button
               type="button"
               onClick={() => setMode('edit')}
-              className={`text-xs px-2.5 py-1.5 ${
-                effectiveMode === 'edit'
-                  ? 'bg-github-bg-tertiary text-github-text-primary'
-                  : 'bg-github-bg-secondary text-github-text-secondary'
-              } transition-colors`}
+              aria-pressed={effectiveMode === 'edit'}
+              className={`${ui.segmentSm} ${
+                effectiveMode === 'edit' ? ui.segmentActive : ui.segmentInactive
+              }`}
             >
               Edit
             </button>
             <button
               type="button"
               onClick={() => setMode('preview')}
-              className={`text-xs px-2.5 py-1.5 border-l border-github-border ${
-                effectiveMode === 'preview'
-                  ? 'bg-github-bg-tertiary text-github-text-primary'
-                  : 'bg-github-bg-secondary text-github-text-secondary'
-              } transition-colors`}
+              aria-pressed={effectiveMode === 'preview'}
+              className={`${ui.segmentSm} ${
+                effectiveMode === 'preview' ? ui.segmentActive : ui.segmentInactive
+              }`}
             >
               Preview
             </button>
@@ -114,7 +115,7 @@ export function CommentForm({
       </div>
 
       {hasSuggestion && effectiveMode === 'preview' ? (
-        <div className="min-h-[60px] mb-2 bg-github-bg-secondary border border-github-border rounded px-3 py-2">
+        <div className="min-h-[72px] mb-2.5 bg-github-bg-secondary border border-github-border rounded-md px-3 py-2">
           <CommentBodyRenderer
             body={body}
             originalCode={selectedCode}
@@ -125,7 +126,7 @@ export function CommentForm({
       ) : (
         <textarea
           ref={textareaRef}
-          className="w-full min-h-[60px] mb-2 resize-y bg-github-bg-secondary border border-github-border rounded px-3 py-2 text-github-text-primary text-sm leading-6 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 focus:min-h-[80px] disabled:opacity-50"
+          className={`${ui.textarea} block min-h-[72px] mb-2.5 resize-y focus:min-h-[96px] disabled:opacity-50`}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -136,19 +137,19 @@ export function CommentForm({
         />
       )}
 
-      <div className="flex gap-2 justify-end">
+      <div className="flex items-center gap-2 justify-end">
         <button
           type="button"
           data-comment-cancel="true"
           onClick={onCancel}
-          className="text-xs px-3 py-1.5 bg-github-bg-tertiary text-github-text-primary border border-github-border rounded hover:opacity-80 transition-all disabled:opacity-50"
+          className={ui.buttonSecondarySm}
           disabled={isSubmitting}
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="text-xs px-3 py-1.5 rounded transition-all disabled:opacity-50"
+          className="inline-flex h-7 items-center rounded-md px-3 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             backgroundColor: 'var(--color-yellow-btn-bg)',
             color: 'var(--color-yellow-btn-text)',

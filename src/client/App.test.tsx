@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { HotkeysProvider } from 'react-hotkeys-hook';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import '@testing-library/jest-dom';
@@ -680,7 +680,7 @@ describe('App Component - Diff Mode Persistence', () => {
     const unifiedButton = await screen.findByRole('button', { name: 'Unified' });
 
     await waitFor(() => {
-      expect(unifiedButton).toHaveClass('bg-github-bg-primary');
+      expect(unifiedButton).toHaveAttribute('aria-pressed', 'true');
     });
   });
 
@@ -711,19 +711,23 @@ describe('App Component - Diff Mode Persistence', () => {
     fireEvent.click(unifiedButton);
 
     await waitFor(() => {
-      expect(unifiedButton).toHaveClass('bg-github-bg-primary');
+      expect(unifiedButton).toHaveAttribute('aria-pressed', 'true');
     });
 
     const refreshButton = await screen.findByRole('button', { name: 'Refresh' });
     fireEvent.click(refreshButton);
 
     await waitFor(() => {
-      // 4 calls: initial /api/diff, /api/revisions, initial /api/comments sync, and refresh /api/diff
-      expect(mockGlobalFetch).toHaveBeenCalledTimes(4);
+      // Initial load plus the refresh. Count only diff requests: the debounced
+      // settings save (300ms) may or may not have flushed yet on a slow run.
+      const diffRequests = mockGlobalFetch.mock.calls.filter(([url]) =>
+        String(url).startsWith('/api/diff'),
+      );
+      expect(diffRequests).toHaveLength(2);
     });
 
     await waitFor(() => {
-      expect(unifiedButton).toHaveClass('bg-github-bg-primary');
+      expect(unifiedButton).toHaveAttribute('aria-pressed', 'true');
     });
     mockWatchState.shouldReload = false;
     mockWatchState.lastChangeType = null;
@@ -1069,7 +1073,8 @@ describe('App Component - Mobile sidebar auto-close', () => {
     expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
 
     // Wait for file list to render, then click the file row
-    const fileRow = await screen.findByTitle('test.ts');
+    const fileTree = await screen.findByRole('complementary');
+    const fileRow = await within(fileTree).findByTitle('test.ts');
     fireEvent.click(fileRow.closest('[data-file-row]')!);
 
     // Sidebar should now be closed on mobile

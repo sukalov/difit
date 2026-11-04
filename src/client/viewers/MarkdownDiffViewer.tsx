@@ -61,12 +61,12 @@ type PreviewContents = {
 };
 
 const headingStyles = [
-  'text-[26px] font-semibold',
-  'text-[22px] font-semibold',
+  'text-[1.75rem] leading-tight tracking-tight font-semibold pb-2 border-b border-github-border',
+  'text-[1.375rem] leading-snug tracking-tight font-semibold pb-1.5 border-b border-github-border',
   'text-xl font-semibold',
   'text-lg font-semibold',
-  'text-base font-semibold uppercase tracking-wide',
-  'text-base font-semibold',
+  'text-sm font-semibold uppercase tracking-wider',
+  'text-sm font-semibold text-github-text-secondary',
 ];
 
 const isDeletionLine = (line: DiffLine) => line.type === 'delete' || line.type === 'remove';
@@ -251,7 +251,7 @@ const getMarkdownComponents = (syntaxTheme?: DiffViewerBodyProps['syntaxTheme'])
         href={safeHref}
         target={isExternal ? '_blank' : undefined}
         rel={isExternal ? 'noreferrer' : undefined}
-        className="text-sky-400 hover:text-sky-300 underline underline-offset-4"
+        className="text-github-primary-fg underline decoration-github-primary-fg/40 underline-offset-4 hover:decoration-github-primary-fg"
       >
         {children}
       </a>
@@ -818,7 +818,7 @@ export function MarkdownDiffViewer(props: DiffViewerBodyProps) {
 
   return (
     <div className="bg-github-bg-primary">
-      <div className="flex items-center justify-between border-b border-github-border px-4 py-2">
+      <div className="flex items-center justify-between border-b border-github-border bg-github-bg-secondary/50 px-3 py-2">
         <PreviewModeTabs mode={mode} hasFullPreview={hasFullPreview} onModeChange={setMode} />
       </div>
 

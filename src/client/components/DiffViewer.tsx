@@ -332,7 +332,7 @@ export const DiffViewer = memo(function DiffViewer({
     reloadKey: diffVersion,
   });
 
-  const lineNumberWidth = '4em';
+  const lineNumberWidth = '3.5rem';
   const ViewerComponent = viewer.Component;
   const viewerProps: DiffViewerBodyProps = {
     file,
@@ -363,7 +363,9 @@ export const DiffViewer = memo(function DiffViewer({
   return (
     <div
       ref={containerRef}
-      className="bg-github-bg-primary"
+      // overflow-clip (not hidden) rounds the card without creating a scroll
+      // container, so the sticky file header keeps sticking to the diff pane
+      className="bg-github-bg-primary rounded-lg border border-github-border overflow-clip"
       style={{ '--line-number-width': lineNumberWidth } as React.CSSProperties}
     >
       <DiffViewerHeader

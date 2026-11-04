@@ -4,6 +4,7 @@ import { useHotkeysContext } from 'react-hotkeys-hook';
 
 import { type DiffSelection, type RevisionsResponse } from '../../types/diff';
 import { createDiffSelection } from '../../utils/diffSelection';
+import { ui } from '../styles/ui';
 
 import { RevisionSelector } from './RevisionSelector';
 
@@ -86,21 +87,24 @@ export function RevisionDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-github-bg-secondary border border-github-border rounded-lg shadow-lg w-full max-w-lg mx-4">
-        <div className="flex items-center justify-between p-4 border-b border-github-border">
-          <h2 className="text-lg font-semibold text-github-text-primary">Detailed Diff</h2>
-          <button
-            onClick={onClose}
-            className="text-github-text-secondary hover:text-github-text-primary p-1"
-            aria-label="Close detailed diff"
-          >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/55" onClick={onClose} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="revision-dialog-title"
+        className={`${ui.dialog} max-w-xl`}
+      >
+        <div className={ui.dialogHeader}>
+          <h2 id="revision-dialog-title" className={ui.dialogTitle}>
+            Detailed Diff
+          </h2>
+          <button onClick={onClose} className={ui.iconButton} aria-label="Close detailed diff">
             <X size={18} />
           </button>
         </div>
-        <div className="p-4 space-y-4">
-          <div className="flex items-center justify-center gap-3">
+        <div className="px-6 py-5 space-y-6">
+          <div className="flex flex-wrap items-end justify-center gap-3">
             <RevisionSelector
               label="Base"
               value={localBase}
@@ -111,7 +115,9 @@ export function RevisionDetailModal({
               options={options}
               disabledValues={baseDisabledValues}
             />
-            <span className="text-github-text-muted">...</span>
+            <span className="pb-1.5 font-mono text-github-text-muted" aria-hidden="true">
+              …
+            </span>
             <RevisionSelector
               label="Target"
               value={localTarget}
@@ -124,18 +130,10 @@ export function RevisionDetailModal({
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button
-              onClick={onClose}
-              className="px-3 py-1.5 text-xs font-medium rounded border border-github-border text-github-text-secondary hover:text-github-text-primary transition-colors"
-              type="button"
-            >
+            <button onClick={onClose} className={ui.buttonSecondary} type="button">
               Cancel
             </button>
-            <button
-              onClick={handleApply}
-              className="px-3 py-1.5 text-xs font-medium rounded bg-github-accent text-white hover:bg-github-accent/90 transition-colors"
-              type="button"
-            >
+            <button onClick={handleApply} className={ui.buttonPrimary} type="button">
               Apply
             </button>
           </div>

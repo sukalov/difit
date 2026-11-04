@@ -1,5 +1,7 @@
 import { Eye, FileDiff } from 'lucide-react';
 
+import { ui } from '../styles/ui';
+
 export type PreviewMode = 'diff' | 'diff-preview' | 'full-preview';
 
 type PreviewModeTabsProps = {
@@ -9,14 +11,11 @@ type PreviewModeTabsProps = {
 };
 
 export const PreviewModeTabs = ({ mode, hasFullPreview, onModeChange }: PreviewModeTabsProps) => (
-  <div className="flex items-center gap-1.5">
+  <div className={ui.segmentGroup} role="group" aria-label="Preview mode">
     <button
       onClick={() => onModeChange('diff')}
-      className={`px-2 py-1 text-xs font-medium rounded transition-colors duration-200 flex items-center gap-1 cursor-pointer ${
-        mode === 'diff'
-          ? 'text-github-text-primary'
-          : 'text-github-text-secondary hover:text-github-text-primary'
-      }`}
+      aria-pressed={mode === 'diff'}
+      className={`${ui.segmentSm} ${mode === 'diff' ? ui.segmentActive : ui.segmentInactive}`}
       title="Code Diff"
     >
       <FileDiff size={14} />
@@ -24,11 +23,8 @@ export const PreviewModeTabs = ({ mode, hasFullPreview, onModeChange }: PreviewM
     </button>
     <button
       onClick={() => onModeChange('diff-preview')}
-      className={`px-2 py-1 text-xs font-medium rounded transition-colors duration-200 flex items-center gap-1 cursor-pointer ${
-        mode === 'diff-preview'
-          ? 'text-github-text-primary'
-          : 'text-github-text-secondary hover:text-github-text-primary'
-      }`}
+      aria-pressed={mode === 'diff-preview'}
+      className={`${ui.segmentSm} ${mode === 'diff-preview' ? ui.segmentActive : ui.segmentInactive}`}
       title="Diff Preview"
     >
       <Eye size={14} />
@@ -37,11 +33,8 @@ export const PreviewModeTabs = ({ mode, hasFullPreview, onModeChange }: PreviewM
     {hasFullPreview && (
       <button
         onClick={() => onModeChange('full-preview')}
-        className={`px-2 py-1 text-xs font-medium rounded transition-colors duration-200 flex items-center gap-1 cursor-pointer ${
-          mode === 'full-preview'
-            ? 'text-github-text-primary'
-            : 'text-github-text-secondary hover:text-github-text-primary'
-        }`}
+        aria-pressed={mode === 'full-preview'}
+        className={`${ui.segmentSm} ${mode === 'full-preview' ? ui.segmentActive : ui.segmentInactive}`}
         title="Full Preview"
       >
         <Eye size={14} />

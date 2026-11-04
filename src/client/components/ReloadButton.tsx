@@ -38,20 +38,13 @@ export function ReloadButton({
     <button
       onClick={onReload}
       disabled={isReloading}
-      className={`
-        flex items-center gap-1.5 text-xs rounded-md border ${className} ${
-          compact ? 'px-2 py-2' : 'px-3 py-1.5'
-        }
-        ${
-          isReloading
-            ? 'bg-github-text-primary text-github-bg-primary border-github-text-primary cursor-not-allowed'
-            : 'bg-github-text-primary text-github-bg-primary border-github-text-primary'
-        }
-      `}
+      className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-github-primary text-xs font-semibold text-white shadow-sm transition-colors hover:bg-github-primary/90 disabled:cursor-not-allowed disabled:opacity-80 ${
+        compact ? 'w-8' : 'px-3'
+      } ${className}`}
       title={`${getChangeMessage()} - Click to refresh`}
       aria-label={compact ? 'Refresh' : undefined}
     >
-      <RefreshCw size={12} className={`${isReloading ? 'animate-spin' : ''}`} />
+      <RefreshCw size={14} aria-hidden="true" className={`${isReloading ? 'animate-spin' : ''}`} />
       {compact ? <span className="sr-only">Refresh</span> : 'Refresh'}
     </button>
   );

@@ -413,7 +413,7 @@ export const DiffChunk = memo(function DiffChunk({
 
   return (
     <div className="bg-github-bg-primary">
-      <table className="w-full table-fixed border-collapse font-mono text-sm leading-5">
+      <table className="diff-code w-full table-fixed border-collapse">
         <tbody>
           {chunk.lines.map((line, index) => {
             const currentLineNumber = line.newLineNumber || line.oldLineNumber || 0;
@@ -520,7 +520,7 @@ export const DiffChunk = memo(function DiffChunk({
                                 : 'justify-center'
                           }`}
                         >
-                          <div className={`${layout === 'full' ? 'w-full' : 'w-1/2'} m-2 mx-4`}>
+                          <div className={`${layout === 'full' ? 'w-full' : 'w-1/2'} mx-4 my-3`}>
                             <CommentThreadCard
                               thread={thread}
                               showAuthorBadges={showAuthorBadges}
@@ -541,7 +541,7 @@ export const DiffChunk = memo(function DiffChunk({
                 {commentingLine &&
                   commentingLine.side === currentLineSide &&
                   formTargetLineNumber === currentLineNumber && (
-                    <tr className="bg-[var(--bg-secondary)]">
+                    <tr className="bg-github-bg-secondary">
                       <td colSpan={3} className="p-0">
                         <div
                           className={`flex ${

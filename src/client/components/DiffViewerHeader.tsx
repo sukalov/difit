@@ -12,6 +12,7 @@ import {
 import { useState } from 'react';
 
 import type { DiffFile } from '../../types/diff';
+import { ui } from '../styles/ui';
 import { copyTextToClipboard } from '../utils/clipboard';
 
 interface DiffViewerHeaderProps {
@@ -49,14 +50,17 @@ export const DiffViewerHeader = ({
   onToggleReviewed,
 }: DiffViewerHeaderProps) => {
   const [isCopied, setIsCopied] = useState(false);
+  const lastSlash = file.path.lastIndexOf('/');
+  const directory = lastSlash >= 0 ? file.path.slice(0, lastSlash + 1) : '';
+  const fileName = lastSlash >= 0 ? file.path.slice(lastSlash + 1) : file.path;
 
   return (
     <div
-      className={`bg-github-bg-secondary border-t-2 border-t-github-accent border-b border-github-border px-5 py-4 flex items-center justify-between flex-wrap gap-3 sticky top-0 z-10 ${
-        isFocused ? 'keyboard-focused-file-header' : ''
-      }`}
+      className={`bg-github-bg-secondary px-3 py-2 min-h-12 flex items-center justify-between flex-wrap gap-x-4 gap-y-2 sticky top-0 z-10 ${
+        isCollapsed ? '' : 'border-b border-github-border'
+      } ${isFocused ? 'keyboard-focused-file-header' : ''}`}
     >
-      <div className="flex items-center gap-2 flex-1 min-w-0">
+      <div className="flex items-center gap-1.5 flex-1 min-w-0">
         <button
           onClick={(e) => {
             if (e.altKey) {
@@ -66,25 +70,25 @@ export const DiffViewerHeader = ({
               onToggleCollapsed(file.path);
             }
           }}
-          className="text-github-text-muted hover:text-github-text-primary transition-colors cursor-pointer"
+          className={ui.iconButtonSm}
           title={
             isCollapsed
               ? 'Expand file (Alt+Click to expand all)'
               : 'Collapse file (Alt+Click to collapse all)'
           }
+          aria-expanded={!isCollapsed}
         >
           {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
         </button>
-        {getFileIcon(file.status)}
-        <h2 className="text-sm font-mono text-github-text-primary m-0 overflow-hidden text-ellipsis whitespace-nowrap">
-          {file.path}
+        <span className="flex shrink-0 items-center" aria-hidden="true">
+          {getFileIcon(file.status)}
+        </span>
+        <h2 className="ml-1 min-w-0 m-0 truncate font-mono text-sm leading-6" title={file.path}>
+          {directory && <span className="text-github-text-secondary">{directory}</span>}
+          <span className="font-semibold text-github-text-primary">{fileName}</span>
         </h2>
         <button
-          className={`bg-transparent border-none cursor-pointer px-1.5 py-1 rounded text-sm transition-all hover:bg-github-bg-tertiary ${
-            isCopied
-              ? 'text-github-accent'
-              : 'text-github-text-secondary hover:text-github-text-primary'
-          }`}
+          className={`${ui.iconButtonSm} ${isCopied ? '!text-github-accent' : ''}`}
           onClick={() => {
             void copyTextToClipboard(file.path)
               .then(() => {
@@ -97,12 +101,16 @@ export const DiffViewerHeader = ({
               });
           }}
           title="Copy file path"
+          aria-label={isCopied ? 'File path copied' : 'Copy file path'}
         >
           {isCopied ? <Check size={14} /> : <Copy size={14} />}
         </button>
         {file.oldPath && file.oldPath !== file.path && (
-          <span className="text-xs text-github-text-muted italic">
-            (renamed from {file.oldPath})
+          <span
+            className="min-w-0 truncate text-xs text-github-text-secondary"
+            title={`Renamed from ${file.oldPath}`}
+          >
+            renamed from <span className="font-mono">{file.oldPath}</span>
           </span>
         )}
       </div>
@@ -110,31 +118,31 @@ export const DiffViewerHeader = ({
       <div className="flex items-center gap-3">
         {isChangedSinceViewed && !isReviewed && (
           <span
-            className="inline-flex h-6 items-center rounded-full border border-github-warning px-2.5 text-xs font-medium text-github-warning"
+            className={`${ui.badge} border-github-warning/60 bg-github-warning/10 text-github-warning`}
             title="Updated since you last viewed this file"
             aria-label="Updated since you last viewed this file"
           >
             Updated
           </span>
         )}
-        <div className="flex items-center gap-2 text-xs">
-          <span className="font-medium px-1 py-0.5 rounded text-github-accent bg-green-100/10">
-            +{file.additions}
-          </span>
-          <span className="font-medium px-1 py-0.5 rounded text-github-danger bg-red-100/10">
-            -{file.deletions}
-          </span>
+        <div
+          className="flex items-center gap-2 font-mono text-xs font-semibold tabular-nums"
+          aria-label={`${file.additions} additions, ${file.deletions} deletions`}
+        >
+          <span className="text-github-accent">+{file.additions}</span>
+          <span className="text-github-danger">−{file.deletions}</span>
         </div>
         <button
           onClick={() => onToggleReviewed(file.path)}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${
+          aria-pressed={isReviewed}
+          className={`inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors ${
             isReviewed
-              ? 'bg-github-accent text-white'
-              : 'dark:bg-slate-600 dark:text-white dark:border-slate-500 dark:hover:bg-slate-500 dark:hover:border-slate-400 bg-github-bg-secondary text-github-text-primary border border-github-border hover:bg-github-bg-tertiary hover:border-github-text-muted'
+              ? 'border-github-primary-fg/40 bg-github-primary-subtle text-github-primary-fg hover:bg-github-primary-subtle/70'
+              : 'border-github-border bg-github-bg-primary text-github-text-primary hover:border-github-border-strong hover:bg-github-bg-tertiary'
           }`}
           title={isReviewed ? 'Mark as not reviewed' : 'Mark as reviewed'}
         >
-          {isReviewed ? <Check size={14} /> : <Square size={14} />}
+          {isReviewed ? <Check size={14} strokeWidth={2.5} /> : <Square size={14} />}
           Viewed
         </button>
       </div>

@@ -318,21 +318,24 @@ export function DiffQuickMenu({
     }
   };
 
-  const getItemClasses = (highlighted: boolean, disabled: boolean) => {
+  const getItemProps = (highlighted: boolean, disabled: boolean) => {
     const highlightClasses = highlighted
-      ? 'bg-diff-selected-bg border-l-4 border-l-diff-selected-border font-semibold pl-2'
+      ? 'bg-github-primary-subtle font-medium shadow-[inset_2px_0_0_var(--color-github-primary-fg)]'
       : '';
     const hoverClasses = highlighted
-      ? 'hover:bg-diff-selected-bg focus:bg-diff-selected-bg'
-      : 'hover:bg-github-bg-tertiary focus:bg-github-bg-tertiary';
+      ? 'hover:bg-github-primary-subtle focus-visible:bg-github-primary-subtle'
+      : 'hover:bg-github-bg-tertiary focus-visible:bg-github-bg-tertiary';
     const cursorClasses = disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer';
 
-    return [
-      'w-full text-left px-3 py-2 text-xs focus:outline-none transition-colors',
-      hoverClasses,
-      highlightClasses,
-      cursorClasses,
-    ].join(' ');
+    return {
+      className: [
+        'w-full text-left px-3 py-2 text-xs leading-5 text-github-text-primary focus:outline-none transition-colors',
+        hoverClasses,
+        highlightClasses,
+        cursorClasses,
+      ].join(' '),
+      'aria-current': highlighted ? ('true' as const) : undefined,
+    };
   };
 
   const isPresetActive = (preset: DiffSelection) => {
@@ -352,7 +355,7 @@ export function DiffQuickMenu({
       <button
         ref={refs.setReference}
         type="button"
-        className="flex items-center gap-1.5 cursor-pointer group"
+        className="flex items-center cursor-pointer group rounded-md"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={`Revision menu: ${currentLabel}`}
@@ -360,18 +363,19 @@ export function DiffQuickMenu({
         {...getReferenceProps()}
       >
         {isCompact ? (
-          <div className="flex items-center gap-1.5 px-2 py-1 bg-github-bg-tertiary border border-github-border rounded hover:border-github-text-secondary transition-colors">
-            <GitBranch size={14} className="text-github-text-secondary" />
+          <div className="flex h-8 items-center gap-1.5 px-2 bg-github-bg-primary border border-github-border rounded-md group-hover:border-github-border-strong transition-colors">
+            <GitBranch size={15} className="text-github-text-secondary" aria-hidden="true" />
             <ChevronDown
-              size={12}
+              size={14}
               className="text-github-text-secondary group-hover:text-github-text-primary transition-colors"
             />
           </div>
         ) : (
-          <div className="flex items-center gap-1 px-2 py-1 bg-github-bg-tertiary border border-github-border rounded hover:border-github-text-secondary transition-colors">
-            <code className="text-xs text-github-text-primary">{currentLabel}</code>
+          <div className="flex h-8 items-center gap-2 pl-2.5 pr-2 bg-github-bg-primary border border-github-border rounded-md group-hover:border-github-border-strong transition-colors">
+            <GitBranch size={14} className="shrink-0 text-github-text-muted" aria-hidden="true" />
+            <code className="font-mono text-xs text-github-text-primary">{currentLabel}</code>
             <ChevronDown
-              size={12}
+              size={14}
               className="text-github-text-secondary group-hover:text-github-text-primary transition-colors"
             />
           </div>
@@ -383,13 +387,13 @@ export function DiffQuickMenu({
           <div
             ref={refs.setFloating}
             style={floatingStyles}
-            className="bg-github-bg-secondary border border-github-border rounded shadow-lg z-50 w-[320px] max-h-[400px] overflow-y-auto"
+            className="rounded-lg border border-github-border bg-github-bg-secondary shadow-xl shadow-black/20 z-50 w-[340px] max-h-[420px] overflow-y-auto"
             {...getFloatingProps()}
           >
             {/* Search box */}
             <div className="sticky top-0 z-10 border-b border-github-border bg-github-bg-secondary p-2">
-              <div className="flex items-center gap-2 rounded border border-github-border bg-github-bg-primary px-2 py-1.5 focus-within:border-blue-600">
-                <Search size={12} className="shrink-0 text-github-text-secondary" />
+              <div className="flex h-8 items-center gap-2 rounded-md border border-github-border bg-github-bg-primary px-2.5 transition-colors focus-within:border-github-primary-fg focus-within:ring-2 focus-within:ring-github-primary-fg/30">
+                <Search size={14} className="shrink-0 text-github-text-muted" aria-hidden="true" />
                 <input
                   type="text"
                   value={query}
@@ -397,7 +401,7 @@ export function DiffQuickMenu({
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Filter branches and commits..."
                   aria-label="Filter branches and commits"
-                  className="w-full bg-transparent text-xs text-github-text-primary placeholder:text-github-text-muted focus:outline-none"
+                  className="w-full bg-transparent text-sm text-github-text-primary placeholder:text-github-text-muted focus:outline-none"
                 />
               </div>
             </div>
@@ -405,15 +409,15 @@ export function DiffQuickMenu({
             {isFiltering ? (
               <>
                 {filteredPresets.length > 0 && (
-                  <div className="border-b border-github-border">
-                    <div className="px-3 py-2 text-xs font-semibold text-github-text-secondary bg-github-bg-tertiary">
+                  <div className="border-b border-github-border pb-1 last:border-b-0">
+                    <div className="px-3 pt-3 pb-1.5 text-2xs font-semibold uppercase tracking-wider text-github-text-muted">
                       Quick Diffs
                     </div>
                     {filteredPresets.map((item) => (
                       <button
                         key={item.key}
                         onClick={() => handleSelect(item.selection)}
-                        className={getItemClasses(isPresetActive(item.selection), false)}
+                        {...getItemProps(isPresetActive(item.selection), false)}
                         type="button"
                       >
                         {item.label}
@@ -423,8 +427,8 @@ export function DiffQuickMenu({
                 )}
 
                 {filteredCommits.length > 0 && (
-                  <div className="border-b border-github-border">
-                    <div className="px-3 py-2 text-xs font-semibold text-github-text-secondary bg-github-bg-tertiary">
+                  <div className="border-b border-github-border pb-1 last:border-b-0">
+                    <div className="px-3 pt-3 pb-1.5 text-2xs font-semibold uppercase tracking-wider text-github-text-muted">
                       Commits
                     </div>
                     {filteredCommits.map((commit) => (
@@ -435,11 +439,11 @@ export function DiffQuickMenu({
                             createDiffSelection(`${commit.shortHash}^`, commit.shortHash),
                           )
                         }
-                        className={getItemClasses(isCommitActive(commit), false)}
+                        {...getItemProps(isCommitActive(commit), false)}
                         type="button"
                       >
                         <div className="flex items-start gap-2">
-                          <code className="text-xs text-github-text-primary font-mono whitespace-nowrap">
+                          <code className="text-xs text-github-primary-fg font-mono whitespace-nowrap">
                             {commit.shortHash}
                           </code>
                           <span className="text-xs text-github-text-secondary flex-1 break-words">
@@ -452,18 +456,15 @@ export function DiffQuickMenu({
                 )}
 
                 {filteredBranches.length > 0 && (
-                  <div className="border-b border-github-border">
-                    <div className="px-3 py-2 text-xs font-semibold text-github-text-secondary bg-github-bg-tertiary">
+                  <div className="border-b border-github-border pb-1 last:border-b-0">
+                    <div className="px-3 pt-3 pb-1.5 text-2xs font-semibold uppercase tracking-wider text-github-text-muted">
                       Branches
                     </div>
                     {filteredBranches.map((branch) => (
                       <button
                         key={branch.name}
                         onClick={() => handleSelect(branchSelection(branch.name))}
-                        className={getItemClasses(
-                          isPresetActive(branchSelection(branch.name)),
-                          false,
-                        )}
+                        {...getItemProps(isPresetActive(branchSelection(branch.name)), false)}
                         type="button"
                         title={`${branch.name}...Uncommitted (merge-base)`}
                       >
@@ -486,8 +487,8 @@ export function DiffQuickMenu({
               </>
             ) : (
               <>
-                <div className="border-b border-github-border">
-                  <div className="px-3 py-2 text-xs font-semibold text-github-text-secondary bg-github-bg-tertiary">
+                <div className="border-b border-github-border pb-1 last:border-b-0">
+                  <div className="px-3 pt-3 pb-1.5 text-2xs font-semibold uppercase tracking-wider text-github-text-muted">
                     Quick Diffs
                   </div>
                   {presetItems
@@ -496,7 +497,7 @@ export function DiffQuickMenu({
                       <button
                         key={item.key}
                         onClick={() => handleSelect(item.selection)}
-                        className={getItemClasses(isPresetActive(item.selection), false)}
+                        {...getItemProps(isPresetActive(item.selection), false)}
                         type="button"
                       >
                         {item.label}
@@ -504,20 +505,20 @@ export function DiffQuickMenu({
                     ))}
                 </div>
 
-                <div className="border-b border-github-border">
+                <div className="border-b border-github-border pb-1 last:border-b-0">
                   <button
                     onClick={() => handleSelect(previousCommitPreset)}
-                    className={getItemClasses(isPresetActive(previousCommitPreset), false)}
+                    {...getItemProps(isPresetActive(previousCommitPreset), false)}
                     type="button"
                   >
                     Previous commit
                   </button>
                 </div>
 
-                <div className="border-b border-github-border">
+                <div className="border-b border-github-border pb-1 last:border-b-0">
                   <button
                     ref={options.commits.length > 0 ? commitRefs.setReference : undefined}
-                    className={getItemClasses(false, options.commits.length === 0)}
+                    {...getItemProps(false, options.commits.length === 0)}
                     {...(options.commits.length > 0 ? getCommitReferenceProps() : {})}
                     disabled={options.commits.length === 0}
                     type="button"
@@ -532,7 +533,7 @@ export function DiffQuickMenu({
                 <div>
                   <button
                     onClick={handleOpenAdvanced}
-                    className={getItemClasses(false, false)}
+                    {...getItemProps(false, false)}
                     type="button"
                   >
                     Detailed...
@@ -549,10 +550,10 @@ export function DiffQuickMenu({
           <div
             ref={commitRefs.setFloating}
             style={commitFloatingStyles}
-            className="bg-github-bg-secondary border border-github-border rounded shadow-lg z-50 w-[360px] max-h-[360px] overflow-y-auto"
+            className="rounded-lg border border-github-border bg-github-bg-secondary shadow-xl shadow-black/20 z-50 w-[380px] max-h-[380px] overflow-y-auto"
             {...getCommitFloatingProps()}
           >
-            <div className="px-3 py-2 text-xs font-semibold text-github-text-secondary bg-github-bg-tertiary">
+            <div className="px-3 pt-3 pb-1.5 text-2xs font-semibold uppercase tracking-wider text-github-text-muted">
               Recent Commits
             </div>
             {options.commits.map((commit) => (
@@ -561,11 +562,11 @@ export function DiffQuickMenu({
                 onClick={() =>
                   handleSelect(createDiffSelection(`${commit.shortHash}^`, commit.shortHash))
                 }
-                className={getItemClasses(isCommitActive(commit), false)}
+                {...getItemProps(isCommitActive(commit), false)}
                 type="button"
               >
                 <div className="flex items-start gap-2">
-                  <code className="text-xs text-github-text-primary font-mono whitespace-nowrap">
+                  <code className="text-xs text-github-primary-fg font-mono whitespace-nowrap">
                     {commit.shortHash}
                   </code>
                   <span className="text-xs text-github-text-secondary flex-1 break-words">

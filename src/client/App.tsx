@@ -1,4 +1,13 @@
-import { Columns, AlignLeft, Settings, PanelLeftClose, PanelLeft, Keyboard } from 'lucide-react';
+import {
+  AlertCircle,
+  AlignLeft,
+  Columns,
+  Keyboard,
+  Loader2,
+  PanelLeft,
+  PanelLeftClose,
+  Settings,
+} from 'lucide-react';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 
 import {
@@ -48,6 +57,7 @@ import { copyTextToClipboard } from './utils/clipboard';
 import { getFileElementId } from './utils/domUtils';
 import { findCommentPosition } from './utils/navigation/positionHelpers';
 import { resolveEventSourceUrl } from './utils/eventSourceUrl';
+import { ui } from './styles/ui';
 import {
   EMPTY_MERGED_CHUNKS_STATE,
   buildMergedChunksState,
@@ -1167,26 +1177,30 @@ function App() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-github-bg-primary">
-        <div className="text-github-text-secondary text-base">Loading diff...</div>
+      <div className="flex h-screen items-center justify-center bg-github-bg-primary">
+        <div className="flex items-center gap-3 text-base text-github-text-secondary" role="status">
+          <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+          Loading diff…
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-github-bg-primary text-center gap-2">
-        <h2 className="text-github-danger text-2xl mb-2">Error</h2>
-        <p className="text-github-text-secondary text-base">{error}</p>
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-github-bg-primary px-6 text-center">
+        <AlertCircle size={28} className="text-github-danger" aria-hidden="true" />
+        <h2 className="text-xl font-semibold text-github-text-primary">Error</h2>
+        <p className="max-w-xl text-base text-github-text-secondary">{error}</p>
       </div>
     );
   }
 
   if (!diffData) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-github-bg-primary text-center gap-2">
-        <h2 className="text-github-danger text-2xl mb-2">No data</h2>
-        <p className="text-github-text-secondary text-base">No diff data available</p>
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-github-bg-primary px-6 text-center">
+        <h2 className="text-xl font-semibold text-github-text-primary">No data</h2>
+        <p className="text-base text-github-text-secondary">No diff data available</p>
       </div>
     );
   }
@@ -1201,13 +1215,13 @@ function App() {
     <WordHighlightProvider>
       <div className="h-screen flex flex-col" onClickCapture={handleGlobalClick}>
         <header
-          className={`bg-github-bg-secondary border-b border-github-border flex ${
-            isMobile ? 'flex-col' : 'flex-row items-center'
+          className={`shrink-0 bg-github-bg-secondary border-b border-github-border flex ${
+            isMobile ? 'flex-col' : 'flex-row items-stretch min-h-14'
           }`}
         >
           <div
             className={`flex items-center justify-between w-full ${
-              isMobile ? 'px-3 py-2 gap-3' : 'px-4 py-3 gap-4 w-auto'
+              isMobile ? 'px-3 py-2 gap-3' : 'pl-5 pr-3 gap-4 w-auto'
             } ${!isDragging ? '!transition-all !duration-300 !ease-in-out' : ''}`}
             style={{
               width: isMobile ? '100%' : isFileTreeOpen ? `${sidebarWidth}px` : 'auto',
@@ -1215,18 +1229,18 @@ function App() {
               maxWidth: isMobile ? 'none' : isFileTreeOpen ? '600px' : 'none',
             }}
           >
-            <h1>
+            <h1 className="flex items-center">
               <Logo
                 style={{
-                  height: '18px',
-                  color: 'var(--color-github-text-secondary)',
+                  height: '19px',
+                  color: 'var(--color-github-text-primary)',
                 }}
               />
             </h1>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <button
                 onClick={() => setIsFileTreeOpen(!isFileTreeOpen)}
-                className="p-2 text-github-text-secondary hover:text-github-text-primary hover:bg-github-bg-tertiary rounded transition-colors"
+                className={ui.iconButton}
                 title={isFileTreeOpen ? 'Collapse file tree' : 'Expand file tree'}
                 aria-expanded={isFileTreeOpen}
                 aria-controls="file-tree-panel"
@@ -1236,8 +1250,9 @@ function App() {
               </button>
               <button
                 onClick={() => setIsSettingsOpen(true)}
-                className="p-2 text-github-text-secondary hover:text-github-text-primary hover:bg-github-bg-tertiary rounded transition-colors"
+                className={ui.iconButton}
                 title="Settings"
+                aria-label="Settings"
               >
                 <Settings size={18} />
               </button>
@@ -1256,32 +1271,30 @@ function App() {
           )}
           <div
             className={`flex-1 flex flex-wrap items-center justify-between ${
-              isMobile ? 'px-3 pb-2 gap-3' : 'px-4 py-3 gap-4'
+              isMobile ? 'px-3 pb-2.5 gap-3' : 'px-4 py-2.5 gap-x-5 gap-y-2'
             }`}
           >
-            <div className={`flex flex-wrap items-center ${isMobile ? 'gap-2' : 'gap-3'}`}>
+            <div className={`flex flex-wrap items-center ${isMobile ? 'gap-2' : 'gap-4'}`}>
               {!isMobile && (
-                <div className="flex bg-github-bg-tertiary border border-github-border rounded-md p-1">
+                <div className={ui.segmentGroup} role="group" aria-label="Diff layout">
                   <button
                     onClick={() => handleDiffModeChange('split')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
-                      diffMode === 'split'
-                        ? 'bg-github-bg-primary text-github-text-primary shadow-sm'
-                        : 'text-github-text-secondary hover:text-github-text-primary'
+                    aria-pressed={diffMode === 'split'}
+                    className={`${ui.segment} ${
+                      diffMode === 'split' ? ui.segmentActive : ui.segmentInactive
                     }`}
                   >
-                    <Columns size={14} />
+                    <Columns size={14} aria-hidden="true" />
                     Split
                   </button>
                   <button
                     onClick={() => handleDiffModeChange('unified')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
-                      diffMode === 'unified'
-                        ? 'bg-github-bg-primary text-github-text-primary shadow-sm'
-                        : 'text-github-text-secondary hover:text-github-text-primary'
+                    aria-pressed={diffMode === 'unified'}
+                    className={`${ui.segment} ${
+                      diffMode === 'unified' ? ui.segmentActive : ui.segmentInactive
                     }`}
                   >
-                    <AlignLeft size={14} />
+                    <AlignLeft size={14} aria-hidden="true" />
                     Unified
                   </button>
                 </div>
@@ -1303,7 +1316,7 @@ function App() {
             </div>
             <div
               className={`flex flex-wrap items-center text-sm text-github-text-secondary ${
-                isMobile ? 'gap-3' : 'gap-4'
+                isMobile ? 'gap-3' : 'gap-5'
               }`}
             >
               {!isMobile && threads.length > 0 && (
@@ -1315,36 +1328,44 @@ function App() {
                   onViewAll={() => setIsCommentsListOpen(true)}
                 />
               )}
-              <div className="flex flex-col gap-1 items-center">
-                <div className="text-xs relative">
-                  {viewedFiles.size === diffData.files.length
-                    ? 'All diffs difit-ed!'
-                    : `${viewedFiles.size} / ${diffData.files.length} files viewed`}
-                  <SparkleAnimation isActive={showSparkles} />
-                </div>
-                <div
-                  className="relative h-2 bg-github-bg-tertiary rounded-full overflow-hidden"
-                  style={{
-                    width: '90px',
-                    border: '1px solid var(--color-github-border)',
-                  }}
-                >
+              {(() => {
+                const totalFiles = diffData.files.length;
+                const viewedCount = viewedFiles.size;
+                const isComplete = totalFiles > 0 && viewedCount === totalFiles;
+                const viewedPercent = totalFiles > 0 ? (viewedCount / totalFiles) * 100 : 0;
+                return (
                   <div
-                    className="absolute top-0 right-0 h-full transition-all duration-300 ease-out"
-                    style={{
-                      width: `${((diffData.files.length - viewedFiles.size) / diffData.files.length) * 100}%`,
-                      backgroundColor: (() => {
-                        const remainingPercent =
-                          ((diffData.files.length - viewedFiles.size) / diffData.files.length) *
-                          100;
-                        if (remainingPercent > 50) return 'var(--color-github-accent)'; // green
-                        if (remainingPercent > 20) return 'var(--color-github-warning)'; // yellow
-                        return 'var(--color-github-danger)'; // red
-                      })(),
-                    }}
-                  />
-                </div>
-              </div>
+                    className="flex items-center gap-2.5"
+                    title={`${viewedCount} of ${totalFiles} files viewed`}
+                  >
+                    <div
+                      className="relative h-1.5 w-20 overflow-hidden rounded-full bg-github-border"
+                      role="progressbar"
+                      aria-label="Files viewed"
+                      aria-valuemin={0}
+                      aria-valuemax={totalFiles}
+                      aria-valuenow={viewedCount}
+                    >
+                      <div
+                        className={`absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-300 ease-out ${
+                          isComplete ? 'bg-github-accent' : 'bg-github-primary-fg'
+                        }`}
+                        style={{ width: `${viewedPercent}%` }}
+                      />
+                    </div>
+                    <div
+                      className={`relative text-xs font-medium tabular-nums whitespace-nowrap ${
+                        isComplete ? 'text-github-accent' : 'text-github-text-secondary'
+                      }`}
+                    >
+                      {isComplete
+                        ? 'All diffs difit-ed!'
+                        : `${viewedCount} / ${totalFiles} files viewed`}
+                      <SparkleAnimation isActive={showSparkles} />
+                    </div>
+                  </div>
+                );
+              })()}
               {revisionOptions ? (
                 <DiffQuickMenu
                   options={revisionOptions}
@@ -1356,12 +1377,12 @@ function App() {
                   compact={!isDesktop}
                 />
               ) : (
-                <span className="text-xs">
+                <span className="flex items-center gap-2 text-xs text-github-text-secondary">
                   Reviewing:{' '}
-                  <code className="bg-github-bg-tertiary px-1.5 py-0.5 rounded text-xs text-github-text-primary">
+                  <code className="inline-flex h-7 items-center rounded-md border border-github-border bg-github-bg-primary px-2 font-mono text-xs text-github-text-primary">
                     {diffData.commit.includes('...') ? (
                       <>
-                        <span className="text-github-text-secondary font-medium">
+                        <span className="text-github-text-secondary">
                           {diffData.commit.split('...')[0]}...
                         </span>
                         <span className="font-medium">{diffData.commit.split('...')[1]}</span>
@@ -1436,24 +1457,25 @@ function App() {
                 />
               </div>
               {!isMobile && (
-                <div className="p-4 border-t border-github-border flex justify-between items-center">
+                <div className="@container shrink-0 border-t border-github-border px-2 py-2 flex justify-between items-center gap-1">
                   <button
                     onClick={() => setIsHelpOpen(true)}
-                    className="flex items-center gap-1.5 text-github-text-secondary hover:text-github-text-primary transition-colors"
+                    className={ui.buttonGhostSm}
                     title="Keyboard shortcuts (Shift+?)"
                   >
-                    <Keyboard size={16} />
-                    <span className="text-sm">Shortcuts</span>
+                    <Keyboard size={16} aria-hidden="true" />
+                    <span>Shortcuts</span>
                   </button>
                   <a
                     href="https://github.com/yoshiko-pg/difit"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-github-text-secondary hover:text-github-text-primary transition-colors"
-                    title="View on GitHub"
+                    className={ui.buttonGhostSm}
+                    title="Star on GitHub"
                   >
-                    <span className="text-sm">Star on GitHub</span>
-                    <GitHubIcon style={{ height: '18px', width: '18px' }} />
+                    <span className="hidden @[15rem]:inline">Star on GitHub</span>
+                    <span className="sr-only @[15rem]:hidden">Star on GitHub</span>
+                    <GitHubIcon style={{ height: '16px', width: '16px' }} />
                   </a>
                 </div>
               )}
@@ -1462,7 +1484,11 @@ function App() {
 
           {!isMobile && (
             <div
-              className={`bg-github-border hover:bg-github-text-muted cursor-col-resize ${!isDragging ? '!transition-all !duration-300 !ease-in-out' : ''}`}
+              className={`cursor-col-resize ${
+                isDragging
+                  ? 'bg-github-primary-fg/70'
+                  : 'bg-transparent hover:bg-github-primary-fg/50'
+              } ${!isDragging ? '!transition-all !duration-300 !ease-in-out' : ''}`}
               style={{
                 width: isFileTreeOpen ? '4px' : '0px',
               }}
@@ -1473,7 +1499,12 @@ function App() {
 
           <main
             ref={diffScrollContainerRef}
-            className={`flex-1 overflow-y-auto ${showMobileCommentsBar ? 'pb-16' : ''}`}
+            // Top spacing lives on the first card, not here: sticky file headers
+            // stick at the scroll container's padding edge, so padding-top would
+            // leave a strip of scrolling code visible above them.
+            className={`flex-1 overflow-y-auto ${isMobile ? 'px-2' : 'px-5'} ${
+              showMobileCommentsBar ? 'pb-20' : 'pb-10'
+            }`}
           >
             {diffData.files.map((file, fileIndex) => {
               const fileThreads = threadsByFile.get(file.path) ?? EMPTY_COMMENT_THREADS;
@@ -1488,7 +1519,7 @@ function App() {
                   data-file-path={file.path}
                   data-rendered={isRendered ? 'true' : 'false'}
                   ref={(node) => registerLazyFileContainer(file.path, node)}
-                  className="mb-6"
+                  className={isMobile ? 'mb-3 first:mt-2' : 'mb-5 first:mt-5'}
                   onMouseEnter={() => {
                     hoveredFileIndexRef.current = fileIndex;
                   }}
@@ -1536,20 +1567,20 @@ function App() {
                       diffVersion={diffDataVersion}
                     />
                   ) : (
-                    <div className="bg-github-bg-secondary border border-github-border rounded-md px-4 py-3">
+                    <div className="bg-github-bg-secondary border border-github-border rounded-lg px-4 py-3">
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-xs uppercase tracking-wide text-github-text-muted">
+                          <div className="text-2xs font-semibold uppercase tracking-wider text-github-text-muted">
                             Deferred Rendering
                           </div>
-                          <div className="text-sm font-mono text-github-text-primary truncate">
+                          <div className="mt-0.5 text-sm font-mono text-github-text-primary truncate">
                             {file.path}
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => ensureFileRendered(file.path)}
-                          className="px-3 py-1.5 text-xs rounded border border-github-border text-github-text-secondary hover:text-github-text-primary hover:bg-github-bg-tertiary"
+                          className={ui.buttonSecondarySm}
                         >
                           Load now
                         </button>
@@ -1563,7 +1594,7 @@ function App() {
         </div>
 
         {showMobileCommentsBar && (
-          <div className="fixed bottom-0 left-0 right-0 z-20 bg-github-bg-secondary border-t border-github-border px-4 py-2 flex justify-end">
+          <div className="fixed bottom-0 left-0 right-0 z-20 bg-github-bg-secondary/95 backdrop-blur border-t border-github-border px-4 py-2.5 flex justify-end">
             <CommentsDropdown
               commentsCount={threads.length}
               isCopiedAll={isCopiedAll}

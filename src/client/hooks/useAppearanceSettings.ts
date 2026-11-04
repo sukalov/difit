@@ -16,11 +16,17 @@ import {
   type ResolvedTheme,
 } from '../utils/appearanceTheme';
 import { getFallbackSyntaxTheme, isSyntaxThemeForResolvedTheme } from '../utils/themeLoader';
+import {
+  applyTypography,
+  DEFAULT_FONT_SIZE,
+  normalizeCodeFontFamily,
+  normalizeFontSize,
+  SYSTEM_MONO_FONT,
+} from '../utils/typography';
 
 const DEFAULT_SETTINGS: AppearanceSettings = {
-  fontSize: 14,
-  fontFamily:
-    '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif',
+  fontSize: DEFAULT_FONT_SIZE,
+  fontFamily: SYSTEM_MONO_FONT,
   theme: 'dark',
   syntaxTheme: 'vsDark',
   editor: {
@@ -86,6 +92,8 @@ const normalizeStoredSettings = (raw: unknown): AppearanceSettings | null => {
   return {
     ...DEFAULT_SETTINGS,
     ...parsed,
+    fontSize: normalizeFontSize(parsed.fontSize),
+    fontFamily: normalizeCodeFontFamily(parsed.fontFamily),
     editor: normalizeEditorSettings(parsed.editor),
     autoViewedPatterns: normalizeAutoViewedPatterns(parsed.autoViewedPatterns),
   };
@@ -191,13 +199,7 @@ export function useAppearanceSettings(): UseAppearanceSettingsReturn {
 
   // Apply settings to document
   useEffect(() => {
-    const root = document.documentElement;
-
-    // Apply font size
-    root.style.setProperty('--app-font-size', `${settings.fontSize}px`);
-
-    // Apply font family
-    root.style.setProperty('--app-font-family', settings.fontFamily);
+    applyTypography(settings.fontSize, settings.fontFamily);
 
     // Apply theme
     const colorVision = settings.colorVision ?? 'normal';
