@@ -20,10 +20,8 @@ function run(command, args, cwd, capture = false) {
     env: {
       ...process.env,
       CI: 'true',
-      NODE_ENV: 'development',
+      NODE_ENV: 'production',
       GIT_TERMINAL_PROMPT: '0',
-      npm_config_ignore_scripts: 'true',
-      npm_config_ignore_workspace: 'true',
     },
     encoding: 'utf8',
     stdio: ['ignore', capture ? 'pipe' : 2, 2],
@@ -119,11 +117,7 @@ export async function prepareFork(options = {}) {
       run('git', ['clone', '--no-checkout', '--no-hardlinks', mirror, release], cache);
       run('git', ['-c', 'advice.detachedHead=false', 'checkout', '--detach', commit], release);
       console.error(`[difit fork] Building ${commit}`);
-      run(
-        'pnpm',
-        ['install', '--frozen-lockfile', '--ignore-scripts', '--ignore-workspace', '--prod=false'],
-        release,
-      );
+      run('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts', '--prod=false'], release);
       run('pnpm', ['run', 'build'], release);
       if (!existsSync(cli) || !existsSync(join(release, 'dist/client/index.html'))) {
         throw new Error('Fork build did not produce the CLI and web UI.');
