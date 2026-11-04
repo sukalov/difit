@@ -40,5 +40,8 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+      - name: Test fork launcher
+        run: pnpm run test:fork-launcher
+
       - name: Build package
         run: pnpm run build

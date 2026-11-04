@@ -18,9 +18,11 @@ difit opens an external browser UI and starts a long-running local server, so la
 This skill requests a code review from the user using difit.
 Before running commands, choose `<difit-command>` using the following rule:
 
-- If `command -v difit` succeeds, use `difit`.
-- Otherwise, use `npx difit`.
-- If falling back to `npx difit` would require network access in a sandboxed environment without network permission, request escalated permissions and user approval before running it.
+- Use `node "<this-skill-directory>/scripts/run.mjs"` for `<difit-command>`, resolving the skill directory from this SKILL.md's installed location.
+- On every skill invocation, first run `<difit-command> --fork-sync`. It fetches `sukalov/difit`'s `main`, builds a new commit if necessary, and prints JSON containing `commit` and `cli`. Record that commit with any server you start.
+- All launches and `comment` subcommands must use this launcher. It runs the application's source from the fork, never the upstream npm package or a global binary. Requires Node.js 24+, Git, and pnpm. Dependencies install from the fork's frozen lockfile with lifecycle scripts disabled.
+- Setup/fetch/build logs go to stderr so stdout remains usable for background-server and comment JSON. If updating fails, report the error; do not fall back to an older build, npm release, or a regenerated lockfile.
+- Reuse a running server only when it was started from the same fork commit. After a pushed update, retrieve and preserve its existing review comments before stopping it and starting the updated build; continue addressing that feedback. Never edit or reset the user's development checkout.
 
 If the user leaves review comments, they are printed to stdout when the chosen difit command exits.
 When review comments are returned, continue work and address them.

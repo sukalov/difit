@@ -1,3 +1,44 @@
+## Personal fork: automatically updated agent skills
+
+Install `difit` and `difit-review` from **sukalov/difit**, paths `skills/difit`
+and `skills/difit-review`. They run the **application source in this fork**,
+including UI/server changes, never the upstream npm package or a global binary.
+
+Every invocation fetches `main` from `https://github.com/sukalov/difit.git`.
+New commits are installed with the frozen dependency lockfile, built, and cached
+separately by commit. After pushing, rerun the skill to run your new application.
+No package version bump or npm publishing is required. Unchanged commits reuse
+the cached build. Only pushed commits on `main` are followed.
+
+Prerequisites on macOS/Linux: **Node.js 24+, Git, and pnpm**. First use takes
+longer while installing and building. Dependency lifecycle scripts are disabled;
+the fork's build script runs explicitly. Fetch/build failures stop execution
+instead of silently falling back to stale code. Your development checkout is
+never reset or modified.
+
+After installing a skill, prepare it or show its current source commit with:
+
+```sh
+node /path/to/installed/skill/scripts/run.mjs --fork-sync
+node /path/to/installed/skill/scripts/run.mjs . --background
+```
+
+Normal arguments, stdin diffs and comment commands pass through. Setup logs and
+the commit identification go to stderr, preserving JSON stdout. The shared cache
+is `${XDG_CACHE_HOME:-$HOME/.cache}/difit-fork/sukalov-difit`, configurable via
+`DIFIT_FORK_CACHE_DIR`. Old builds are retained for already-running servers.
+After updating, save existing review feedback before restarting an older server
+and refresh its viewer. The skills include instructions for this case.
+
+Install these same skills on the server and use an SSH tunnel for its localhost
+UI. Application commits update automatically; changing the installed bootstrap
+or skill instructions themselves requires reinstalling the skills.
+
+Application security behavior is unchanged. This setup deliberately trusts new
+commits on **your** main branch; dependency versions remain locked per commit.
+
+---
+
 <h1 align="center">
   <img src="public/logo.png" alt="difit" width="260">
 </h1>
@@ -33,7 +74,7 @@ difit  # View the latest commit diff in WebUI
 Enable use from AI agents
 
 ```bash
-npx skills add yoshiko-pg/difit # Add the Skills to your agent
+npx skills add sukalov/difit # Add the Skills to your agent
 ```
 
 Installed skills include:
@@ -186,7 +227,7 @@ This section is unnecessary
 You can install the following Skills to work with difit from AI agents.
 
 ```sh
-npx skills add yoshiko-pg/difit
+npx skills add sukalov/difit
 ```
 
 Installed skills include:
