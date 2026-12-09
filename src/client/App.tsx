@@ -40,8 +40,8 @@ import { HelpModal } from './components/HelpModal';
 import { Logo } from './components/Logo';
 import { ReloadButton } from './components/ReloadButton';
 import { RevisionDetailModal } from './components/RevisionDetailModal';
+import { ReviewProgress } from './components/ReviewProgress';
 import { SettingsModal } from './components/SettingsModal';
-import { SparkleAnimation } from './components/SparkleAnimation';
 import { WordHighlightProvider } from './contexts/WordHighlightContext';
 import { useAppearanceSettings } from './hooks/useAppearanceSettings';
 import { useDiffComments } from './hooks/useDiffComments';
@@ -1328,44 +1328,12 @@ function App() {
                   onViewAll={() => setIsCommentsListOpen(true)}
                 />
               )}
-              {(() => {
-                const totalFiles = diffData.files.length;
-                const viewedCount = viewedFiles.size;
-                const isComplete = totalFiles > 0 && viewedCount === totalFiles;
-                const viewedPercent = totalFiles > 0 ? (viewedCount / totalFiles) * 100 : 0;
-                return (
-                  <div
-                    className="flex items-center gap-2.5"
-                    title={`${viewedCount} of ${totalFiles} files viewed`}
-                  >
-                    <div
-                      className="relative h-1.5 w-20 overflow-hidden rounded-full bg-github-border"
-                      role="progressbar"
-                      aria-label="Files viewed"
-                      aria-valuemin={0}
-                      aria-valuemax={totalFiles}
-                      aria-valuenow={viewedCount}
-                    >
-                      <div
-                        className={`absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-300 ease-out ${
-                          isComplete ? 'bg-github-accent' : 'bg-github-primary-fg'
-                        }`}
-                        style={{ width: `${viewedPercent}%` }}
-                      />
-                    </div>
-                    <div
-                      className={`relative text-xs font-medium tabular-nums whitespace-nowrap ${
-                        isComplete ? 'text-github-accent' : 'text-github-text-secondary'
-                      }`}
-                    >
-                      {isComplete
-                        ? 'All diffs difit-ed!'
-                        : `${viewedCount} / ${totalFiles} files viewed`}
-                      <SparkleAnimation isActive={showSparkles} />
-                    </div>
-                  </div>
-                );
-              })()}
+              <ReviewProgress
+                files={diffData.files}
+                viewedFiles={viewedFiles}
+                showSparkles={showSparkles}
+                compact={!isDesktop}
+              />
               {revisionOptions ? (
                 <DiffQuickMenu
                   options={revisionOptions}
